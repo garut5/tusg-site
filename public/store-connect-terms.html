@@ -162,7 +162,7 @@
       <li>取得した情報を、当該情報が帰属するお客様以外の第三者へ提供しないこと</li>
       <li>取得した情報を販売、再販、譲渡または一般公開しないこと</li>
       <li>取得した情報を AI・機械学習モデルの学習データとして使用しないこと</li>
-      <li>AI が生成した口コミ返信文を、お客様または当社らの担当者の確認・承認を経ずに投稿しないこと</li>
+      <li>AI が生成した口コミ返信文を、お客様または当社らの担当者の確認・承認を経ずに投稿しないこと（RecoPace では、返信はお客様ご自身が確認して送信します）</li>
       <li>低評価（星1・星2）の口コミへの返信は、必ずお客様の確認を経て投稿すること</li>
       <li><a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>（Limited Use requirements を含む）に準拠すること</li>
     </ul>
@@ -173,7 +173,8 @@
     <ul class="bullet-list">
       <li>お客様は、いつでも本基盤との連携を解除できます。</li>
       <li>解除は、対象サービスの管理画面、または Google アカウントの <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">サードパーティ アプリとサービス</a> から行えます。</li>
-      <li>解除された時点で、暗号化して保存しているアクセストークンおよびリフレッシュトークンは直ちに削除されます。</li>
+      <li>ご契約中のサービスの管理画面で解除した場合は、暗号化して保存しているアクセストークンおよびリフレッシュトークンを直ちに削除します。Google アカウント側でアクセス権が取り消された場合は、Google からの応答等によりその事実を検知した後、連携を使う処理を止め、保存しているトークンを遅滞なく削除します（RecoPace は毎日確認しています）。この削除のために、サービス上で改めて解除又は退会していただく必要はありません。</li>
+      <li>ストアコネクトは複数のサービスで共通の Google Cloud プロジェクトを使っています。Google アカウント側で「ストアコネクト」のアクセス権を削除すると、同じ Google アカウントでストアコネクトを使っている他の対象サービスの連携も、あわせて取り消されることがあります。</li>
       <li>連携を解除された場合、対象サービスのうち本基盤に依存する機能はご利用いただけなくなります。</li>
     </ul>
 
@@ -202,14 +203,14 @@
     </div>
 
     <h2 class="section-title mt-32" id="meta">第10条（Meta（Instagram・Facebook・Threads）との連携）</h2>
-    <p>本基盤は、Meta Platforms, Inc. が提供する Instagram・Facebook・Threads と対象サービスを接続する機能（以下「Meta 連携」といいます）を含みます。Meta 連携は、合同会社TUSG が Meta のアプリ「ストアコネクト」を管理・運用して提供するものであり、本条で「当社」とは合同会社TUSG をいいます。Meta 連携には、本条のほか、第4条（禁止事項）、第7条（本基盤の変更・中断・終了）及び第11条（準拠法および管轄）を適用します。Google に固有の定め（第2条、第3条第3項、第5条の Google API Services User Data Policy、第6条の Google アカウントからの解除）は適用しません。</p>
+    <p>本基盤は、Meta Platforms, Inc. が提供する Instagram・Facebook・Threads と対象サービスを接続する機能（以下「Meta 連携」といいます）を含みます。Meta 連携は、合同会社TUSG が Meta のアプリ「ストアコネクト」を管理・運用して提供するものであり、本条で「当社」とは合同会社TUSG をいいます。Meta 連携には、本条のほか、第4条（禁止事項）及び第11条（準拠法および管轄）を適用します。また、第7条（本基盤の変更・中断・終了）は、Meta 連携に適用する場合に限り、「当社ら」を「当社（合同会社TUSG）」と、「Google」を「Meta」と読み替えて適用します。Google に固有の定め（第2条、第3条第3項、第5条の Google API Services User Data Policy、第6条の Google アカウントからの解除）は適用しません。</p>
     <ul class="bullet-list">
       <li>Meta 連携を提供している対象サービスは、<a href="https://tusg.co.jp/store-connect-meta">Meta 連携のプライバシーポリシー</a>に掲げるサービスです。Meta の認証画面には、対象サービスの名称ではなく<strong>「ストアコネクト」</strong>と表示されます。</li>
       <li>お客様は、連携する Facebook ページ、Instagram プロフェッショナルアカウントおよび Threads アカウントについて、正当な管理権限を有していることを保証するものとします。</li>
       <li>お客様は、<a href="https://www.facebook.com/terms" target="_blank" rel="noopener">Meta の利用規約</a>、<a href="https://help.instagram.com/581066165581870" target="_blank" rel="noopener">Instagram の利用規約</a>、Threads の利用規約およびコミュニティ規定を遵守するものとします。</li>
       <li>Meta 連携により Instagram・Facebook・Threads へ公開されるのは、お客様が対象サービス上で作成または確認し、公開を指示した投稿に限ります。AI が作成した下書きも、お客様の確認を経ずに公開しません。投稿の内容についての責任は、お客様が負うものとします。</li>
       <li>お客様は、第4条に定める行為のほか、第三者の著作権・肖像権その他の権利を侵害する投稿、Meta のポリシーに反する投稿を行ってはなりません。</li>
-      <li>お客様は、いつでも Meta 連携を解除できます。解除は、対象サービスの管理画面、Facebook の「ビジネス統合」、または Threads アプリの設定から行えます。解除された時点で、暗号化して保存しているアクセストークンは直ちに削除されます。</li>
+      <li>お客様は、いつでも Meta 連携を解除できます。解除は、対象サービスの管理画面、Facebook の「ビジネス統合」、または Threads アプリの設定から行えます。サービス上で解除した時点で、暗号化して保存しているアクセストークンは直ちに削除されます。</li>
       <li>Meta 連携は Meta Platforms, Inc. が提供・承認するものではありません。Meta のサービス仕様の変更、障害、アカウントの制限等に起因する不利益について、当社は責任を負いません。ただし、当社自身の責めに帰すべき事由による場合、及び当社の故意又は重大な過失による場合を除きます。当社の責任は、RecoPace の利用規約に定める範囲に従います。</li>
     </ul>
     <p>Meta 連携における情報の取扱いの詳細は <a href="https://tusg.co.jp/store-connect-meta">Meta 連携のプライバシーポリシー</a> に定めます。</p>
