@@ -1,20 +1,20 @@
 // お問い合わせ（contact）と30秒無料診断（consultation）の一覧・詳細・対応済みの印
 //
-// GET   /api/admin/site-inquiries?count=1                 — 未対応と、メールが届いていないものの件数
+// GET   /api/admin/site-inquiries?count=1                 — 未対応と、メールが届いていない（または届いたか分からない）ものの件数
 // GET   /api/admin/site-inquiries?status=new|done|all     — 一覧（新しい順・50件ずつ。続きは before=<next>）
 // GET   /api/admin/site-inquiries?id=<id>                 — 1件の全部
 // PATCH /api/admin/site-inquiries?id=<id> {status}        — 対応済み（done）／未対応に戻す（new）
 //
 // 一覧と詳細を開いたこと、対応済みにしたことは admin_audit_logs に残す（中身は書かない）。
 
+import { PENDING_GRACE_MS } from "../../_site_inquiries.js";
 import { json, requireAdmin, dbRequired, readJson, logAudit } from "./_auth.js";
 
 const PAGE = 50;
 const UNDELIVERED_MAX = 50;
-// 送っている最中のものを「届いていない」に数えない
-const PENDING_GRACE_MS = 2 * 60 * 1000;
-const LIST_COLUMNS = "id, kind, reference, name, company, topic, status, mail_status, created_at";
+const LIST_COLUMNS = "id, kind, reference, name, company, topic, status, mail_status, receipt_status, created_at";
 // 索引 idx_site_inquiries_undelivered と同じ条件
+// 送っている最中のもの（PENDING_GRACE_MS まで）は数えない
 const UNDELIVERED = "status = 'new' AND mail_status <> 'sent' AND (mail_status = 'failed' OR created_at < ?)";
 
 async function guard(request, env) {
@@ -45,7 +45,7 @@ export async function onRequestGet({ request, env }) {
       const row = await db
         .prepare(
           `SELECT ${LIST_COLUMNS}, email, phone, subject, message, answers, consent_id, policy_version, consented_at,
-                  handled_by, handled_at, mail_error, receipt_status
+                  handled_by, handled_at, mail_error
            FROM site_inquiries WHERE id = ?`
         )
         .bind(id)
@@ -76,7 +76,7 @@ export async function onRequestGet({ request, env }) {
     const inquiries = results.slice(0, PAGE);
     const last = inquiries.at(-1);
 
-    // メールが届いていない未対応は、古くても1ページ目の上に出す
+    // メールが届いていない（または届いたか分からない）未対応は、古くても1ページ目の上に出す
     const undelivered = before || status === "done"
       ? []
       : (await db

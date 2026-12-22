@@ -6,6 +6,8 @@
 /** この間に同じ中身がもう一度来たら、二度押し・送り直しとみなして1件にまとめる */
 export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 export const MAIL_TIMEOUT_MS = 10 * 1000;
+/** 結果の印が付かないままこの時間がたったら、送っている最中ではなく、途中で止まったとみなす */
+export const PENDING_GRACE_MS = 2 * 60 * 1000;
 
 const text = (v) => {
   if (typeof v !== "string") return null;
@@ -20,7 +22,11 @@ async function fingerprint(values) {
 
 /**
  * 1件残す。
- * 返すもの：{ id } 残せた ／ { duplicate: true, reference } 同じ中身がさっき届いている ／ null 残せなかった
+ * 返すもの：
+ *   { id }                                残せた
+ *   { id, reference, receiptSent }        同じ中身がさっき届いているが、本部へのメールが出ていない。呼んだ側が送り直す
+ *   { duplicate: true, reference, receiptSent }  同じ中身がさっき届いていて、することは無い
+ *   null                                  残せなかった
  *
  * @param {D1Database|undefined} db
  * @param {{kind: "contact"|"consultation", reference?: string, name: string, company?: string, email: string,
@@ -50,10 +56,19 @@ export async function saveInquiry(db, q) {
     if (r.meta.changes > 0) return { id };
 
     const prev = await db
-      .prepare(`SELECT reference FROM site_inquiries WHERE dedupe_key = ? ORDER BY created_at DESC LIMIT 1`)
+      .prepare(`SELECT id, reference, receipt_status FROM site_inquiries WHERE dedupe_key = ? ORDER BY created_at DESC LIMIT 1`)
       .bind(key)
       .first();
-    return { duplicate: true, reference: prev?.reference ?? null };
+    const before = { reference: prev.reference, receiptSent: prev.receipt_status === "sent" };
+    // 送り直しの権利は、同時に来ても1通だけが取れる
+    const claim = await db
+      .prepare(
+        `UPDATE site_inquiries SET mail_status = 'pending', mail_error = NULL, updated_at = ?
+         WHERE id = ? AND (mail_status = 'failed' OR (mail_status = 'pending' AND updated_at < ?))`
+      )
+      .bind(now, prev.id, now - PENDING_GRACE_MS)
+      .run();
+    return claim.meta.changes > 0 ? { id: prev.id, ...before } : { duplicate: true, ...before };
   } catch (e) {
     console.error(`inquiry: save failed (${q.kind}):`, e?.message || e);
     return null;

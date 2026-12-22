@@ -1,7 +1,9 @@
 お問い合わせ 303 rows_read 5 rows_written 10
-お問い合わせ（もう一度） 303 rows_read 3 rows_written 3
+お問い合わせ（もう一度） 303 rows_read 4 rows_written 3
 診断 200 rows_read 5 rows_written 13
-診断（もう一度） 200 rows_read 3 rows_written 6
+診断（もう一度） 200 rows_read 4 rows_written 6
+お問い合わせ（メールに失敗した分の送り直し） 303 rows_read 7 rows_written 6
+診断（同） 200 rows_read 7 rows_written 9
 [
   { kind: 'consultation', mail_status: 'sent', n: 1 },
   { kind: 'contact', mail_status: 'sent', n: 1 }

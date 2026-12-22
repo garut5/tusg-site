@@ -38,9 +38,9 @@ const D = { policy_version: PRIVACY_VERSION, primary_issue: 'hp_create', elapsed
   result: { category_title: 'ホームページ制作' }, free_text: '写真を増やしたい',
   contact: { companyName: '見本会社', contactName: '見本 太郎', email: 'a@example.com', phone: '03-0000-0000', prefecture: '大阪府', preferredContactMethod: 'email', preferredContactTime: '平日午後' },
   consent: { privacy: true, marketing: true } };
-const ask = (env, o = {}) => contact({ env, request: new Request('https://tusg.co.jp/api/contact', { method: 'POST', headers: head(), body: new URLSearchParams({ ...C, ...o }) }) });
-const diagnose = (env, o = {}, key = crypto.randomUUID()) => consult({ env, request: new Request('https://tusg.co.jp/api/consultations', { method: 'POST',
-  headers: { 'content-type': 'application/json', 'idempotency-key': key, ...head() }, body: JSON.stringify({ ...D, ...o }) }) });
+const ask = (env, o = {}, ctx = {}) => contact(Object.assign(ctx, { env, request: new Request('https://tusg.co.jp/api/contact', { method: 'POST', headers: head(), body: new URLSearchParams({ ...C, ...o }) }) }));
+const diagnose = (env, o = {}, key = crypto.randomUUID(), ctx = {}) => consult(Object.assign(ctx, { env, request: new Request('https://tusg.co.jp/api/consultations', { method: 'POST',
+  headers: { 'content-type': 'application/json', 'idempotency-key': key, ...head() }, body: JSON.stringify({ ...D, ...o }) }) }));
 const rows = (db) => db.raw.prepare('SELECT * FROM site_inquiries ORDER BY rowid').all();
 const consents = (db) => db.raw.prepare('SELECT * FROM consents ORDER BY rowid').all();
 
@@ -151,6 +151,92 @@ test('二度押し・送り直しは、同時でも1行・1回のメールにま
   assert.equal(rows(db).filter((q) => q.kind === 'consultation').length, 2);
 });
 
+/** f のあいだだけ時計を進める */
+const later = async (ms, f) => {
+  const real = Date.now;
+  Date.now = () => real() + ms;
+  try { return await f(); } finally { Date.now = real; }
+};
+const MIN = 60 * 1000;
+
+for (const [what, go, n] of [['お問い合わせ', (env, key, ctx) => ask(env, {}, ctx), 1], ['診断', (env, key, ctx) => diagnose(env, {}, key, ctx), 2]]) {
+  test(`${what}：メールの途中で止まった送信は、送り直しでメールが出る（行と受付番号はそのまま）`, async () => {
+    const { db, env } = setup();
+    await new Promise((reached) => {
+      mailer = () => { reached(); return new Promise(() => {}); };
+      void go(env);
+    });
+    const [before] = rows(db);
+    assert.equal(before.mail_status, 'pending');
+
+    mails = []; mailer = okMail;
+    await later(MIN, () => go(env));
+    assert.equal(mails.length, 0, 'まだ送っている最中かもしれない間は、重ねて送らない');
+    const rs = await later(3 * MIN, () => Promise.all([go(env), go(env), go(env)]));
+    assert.equal(mails.length, n, '同時に送り直しても1回分だけ');
+    const [after, ...more] = rows(db);
+    assert.equal(more.length, 0);
+    assert.deepEqual([after.id, after.reference, after.created_at, after.mail_status, after.receipt_status],
+      [before.id, before.reference, before.created_at, 'sent', n === 2 ? 'sent' : null]);
+    if (n === 2) {
+      for (const r of rs) assert.equal((await r.json()).reference, before.reference);
+      for (const m of mails) assert.ok(m.subject.includes(before.reference) && m.text.includes(before.reference), 'メールの受付番号も最初のもの');
+    }
+  });
+
+  test(`${what}：メールに失敗した送信は、すぐに送り直してもメールが出る`, async () => {
+    const { db, env } = setup({}, badMail);
+    const key = crypto.randomUUID(); // 同じ鍵の送り直しでも、失敗を覚えて返さない
+    await go(env, key);
+    mails = []; mailer = okMail;
+    await go(env, key);
+    assert.equal(mails.length, n);
+    assert.deepEqual(rows(db).map((q) => [q.mail_status, q.mail_error]), [['sent', null]]);
+    await go(env, key);
+    await go(env);
+    assert.equal(mails.length, n, '送れたあとは、もう出さない');
+  });
+
+  test(`${what}：利用者の通信が切れても最後まで進むよう、印を付け終わるまでを waitUntil に渡す`, async () => {
+    const { db, env } = setup();
+    let kept;
+    const ctx = { waitUntil(p) { assert.equal(this, ctx); kept = p; } };
+    void go(env, undefined, ctx);
+    await kept;
+    assert.deepEqual([mails.length, rows(db)[0]?.mail_status], [n, 'sent']);
+  });
+}
+
+test('診断：控えが送れていたら、送り直しで控えを2通出さない', async () => {
+  const { db, env } = setup();
+  await diagnose(env);
+  db.raw.exec("UPDATE site_inquiries SET mail_status = 'failed'");
+  mails = [];
+  assert.equal((await (await diagnose(env)).json()).receipt, true);
+  assert.deepEqual(mails.map((m) => m.reply_to), ['a@example.com'], '本部あてだけ');
+  assert.deepEqual([rows(db)[0].mail_status, rows(db)[0].receipt_status], ['sent', 'sent']);
+});
+
+test('診断の返事：控えを送れたと分かっているときだけ receipt が true', async () => {
+  const { db, env } = setup();
+  const key = crypto.randomUUID();
+  const receipt = async (...a) => (await (await diagnose(env, ...a)).json()).receipt;
+  assert.equal(await receipt({}, key), true);
+  assert.equal(await receipt({}, key), true, '同じ鍵の送り直し');
+  assert.equal(await receipt(), true, '同じ中身の送り直し');
+  db.raw.exec('UPDATE site_inquiries SET receipt_status = NULL');
+  assert.equal(await receipt(), false, '前の1件の控えの結果が分からない');
+  mailer = badMail;
+  assert.equal(await receipt({ free_text: '別' }), false);
+
+  // 残せなかったときも、鍵で覚えた結果を返す
+  const { env: noTable } = setup({ inquiries: false }, () => (mails.length === 1 ? okMail() : badMail()));
+  const k2 = crypto.randomUUID();
+  const twice = [];
+  for (let i = 0; i < 2; i++) twice.push((await (await diagnose(noTable, {}, k2)).json()).receipt);
+  assert.deepEqual([twice, mails.length], [[false, false], 2]);
+});
+
 test('時間がたってからの同じ中身は、新しい1件として受ける', async () => {
   const { db, env } = setup();
   await ask(env);
@@ -185,8 +271,10 @@ test('公開の2つの口が流す文は、2万件あっても索引で数行だ
     SELECT 'x' || i, 'contact', 'n', 'e', 'v', 0, 'k' || i, ${Date.now()} - i, 0 FROM n`);
   db.seen = [];
   await ask(env); await ask(env); await diagnose(env); await diagnose(env);
+  mailer = badMail;
+  await ask(env, { message: '送り直し' }); await ask(env, { message: '送り直し' });
   const mine = db.seen.filter((q) => /site_inquiries/.test(q.sql));
-  assert.equal(mine.length, 8, '足す4・印2・前の1件を引く2');
+  assert.equal(mine.length, 16, '足す6・印4・前の1件を引く3・送り直しの権利を取る3（取れなければ何も変えない）');
   for (const { sql, args } of db.seen) {
     const plan = db.raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map((p) => p.detail);
     for (const d of plan) {

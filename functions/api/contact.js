@@ -161,7 +161,14 @@ function buildMailBodies(fields, consent, saved) {
   return { text, html, mailSubject: `【TUSG】${sanitizeSingleLine(fields.subject || "お問い合わせ", 150)}` };
 }
 
-export async function onRequestPost({ request, env }) {
+// 利用者の通信が途中で切れても、保存・メール・結果の印まで進める
+export async function onRequestPost(context) {
+  const done = receive(context);
+  context.waitUntil?.(done);
+  return done;
+}
+
+async function receive({ request, env }) {
   const toEmail = env.CONTACT_TO_EMAIL;
   const fromEmail = env.CONTACT_FROM_EMAIL;
   const fromName = env.CONTACT_FROM_NAME || "TUSGコーポレートサイト";
@@ -243,7 +250,7 @@ export async function onRequestPost({ request, env }) {
     consent,
   });
 
-  // 二度押し・送り直しは、最初の1件で受け付け済み（メールも出さない）
+  // 二度押し・送り直しは、最初の1件で受け付け済み（最初のメールが出ていないときだけ、送り直す）
   if (!saved?.duplicate) {
     const { text, html, mailSubject } = buildMailBodies(fields, consent, Boolean(saved));
     const mail = toEmail && fromEmail

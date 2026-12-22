@@ -68,8 +68,8 @@ const PRIMARY_LABELS = {
 const idempotencyStore = new Map();
 const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
 
-function rememberIdempotency(key, ref) {
-  idempotencyStore.set(key, { at: Date.now(), reference: ref });
+function rememberIdempotency(key, reference, receipt) {
+  idempotencyStore.set(key, { at: Date.now(), reference, receipt });
   // GC
   if (idempotencyStore.size > 200) {
     const now = Date.now();
@@ -431,7 +431,15 @@ function checkRateLimit(id) {
 }
 
 // ---- Main handler ----
-export async function onRequestPost({ request, env }) {
+// 返事の receipt は、お客様への控えのメールを送れたと分かっているときだけ true（完了の画面の文が変わる）。
+// 利用者の通信が途中で切れても、保存・メール・結果の印まで進める
+export async function onRequestPost(context) {
+  const done = receive(context);
+  context.waitUntil?.(done);
+  return done;
+}
+
+async function receive({ request, env }) {
   try {
     const to = env.CONSULTATION_NOTIFICATION_TO || env.CONTACT_TO_EMAIL || "info@tusg.co.jp";
     const cc = env.CONSULTATION_NOTIFICATION_CC ? [env.CONSULTATION_NOTIFICATION_CC] : undefined;
@@ -463,7 +471,7 @@ export async function onRequestPost({ request, env }) {
     const idemKey = request.headers.get("idempotency-key") || "";
     if (idemKey) {
       const prev = lookupIdempotency(idemKey);
-      if (prev) return json({ ok: true, reference: prev.reference, cached: true });
+      if (prev) return json({ ok: true, reference: prev.reference, receipt: prev.receipt, cached: true });
     }
 
     // Body
@@ -497,7 +505,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Reference & mails
-    const ref = await generateReference();
+    let ref = await generateReference();
 
     const fromEmail = env.RESEND_FROM_EMAIL;
     const fromName = env.RESEND_FROM_NAME || "TUSGコーポレートサイト";
@@ -529,8 +537,9 @@ export async function onRequestPost({ request, env }) {
       answers: savedAnswers(payload, consent),
       consent,
     });
-    // 二度押し・送り直しは、最初の1件の受付番号を返す（メールも出さない）
-    if (saved?.duplicate) return json({ ok: true, reference: saved.reference, cached: true });
+    // 二度押し・送り直しは、最初の1件の受付番号を返す（最初のメールが出ていないときだけ、送り直す）
+    if (saved?.duplicate) return json({ ok: true, reference: saved.reference, receipt: saved.receiptSent, cached: true });
+    if (saved?.reference) ref = saved.reference;
 
     const internal = buildInternalMail(payload, ref, consent, Boolean(saved));
     const customer = buildCustomerMail(payload, ref, env);
@@ -549,7 +558,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // 顧客宛受付メールは best-effort (失敗しても相談自体は成立させる)
-    const receipt = await send({
+    const receipt = saved?.receiptSent ? { ok: true } : await send({
       to: [payload.contact.email],
       subject: `【合同会社TUSG】ご相談を受け付けました｜${ref}`,
       text: customer.text,
@@ -558,8 +567,8 @@ export async function onRequestPost({ request, env }) {
     if (!receipt.ok) console.error("customer mail failed:", receipt.error);
     if (saved) await markMail(env.TUSG_DB, saved.id, { mail, receipt });
 
-    if (idemKey) rememberIdempotency(idemKey, ref);
-    return json({ ok: true, reference: ref });
+    if (idemKey && mail.ok) rememberIdempotency(idemKey, ref, receipt.ok);
+    return json({ ok: true, reference: ref, receipt: receipt.ok });
   } catch (err) {
     console.error("consultations error:", err.message);
     return json({ ok: false, message: "サーバー内部エラー" }, 500);

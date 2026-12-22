@@ -124,6 +124,7 @@ Cloudflare のシークレット(`wrangler pages secret put` または Dashboard
 - 文は `legal/*.md`、版と日付は `functions/_legal.js`（`REVISED_ON`）。`npm run legal:build` で `public/` のページを作る。`public/` を手で直さない（テストが落ちる）
 - 公開した版は `/policies/privacy-<日付>` に残し、消さない・書き換えない（全部の版の本文を `PRIVACY_VERSIONS` の指紋と照らしている）
 - フォームの同意は D1 の `consents` に残る（`migrations/pay-forward/0005_consents.sql`）。🔴 **移行を本番に当ててから main に入れる**（`.github/workflows/deploy.yml` は main への push で本番へ出す。先に出ると、送信は止まらないが同意が残らない）
+- お問い合わせと30秒無料診断の内容は D1 の `site_inquiries` に残り、`/admin/` の「お問い合わせ・診断」で読む（`migrations/pay-forward/0006_site_inquiries.sql`）。🔴 **これも移行を本番に当ててから main に入れる**（先に出ると、メールでは届くが管理画面には残らない）
 
 ## 取引方針
 

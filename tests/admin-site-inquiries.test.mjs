@@ -27,9 +27,9 @@ const call = async (db, query, { method = 'GET', body, token = jwt(ADMIN) } = {}
   const r = await (method === 'PATCH' ? api.onRequestPatch : api.onRequestGet)({ request, env: { TUSG_DB: db, ADMIN_ALLOWED_EMAILS: ADMIN } });
   return { code: r.status, ...(await r.json()) };
 };
-const add = async (db, name, { mail = { ok: true }, kind = 'contact', ...o } = {}) => {
+const add = async (db, name, { mail = { ok: true }, receipt, kind = 'contact', ...o } = {}) => {
   const { id } = await saveInquiry(db, { kind, name, email: 'a@example.com', message: `${name}の本文`, consent: { id: null, version: 'v', at: 1 }, ...o });
-  if (mail) await markMail(db, id, { mail });
+  if (mail) await markMail(db, id, { mail, receipt });
   return id;
 };
 const at = (db, id, ms) => db.raw.prepare('UPDATE site_inquiries SET created_at = ? WHERE id = ?').run(ms, id);
@@ -195,7 +195,7 @@ test('画面：届いていないものが最初の画面で分かり、詳細�
   const w = await openAdmin(db);
   assert.equal(w.el('siqBadge').textContent, '2');
   assert.equal(w.el('siqNotice').hidden, false);
-  assert.match(w.el('siqNotice').textContent, /届いていないお問い合わせ・診断が 1 件/);
+  assert.match(w.el('siqNotice').textContent, /届いていない（または届いたか分からない）お問い合わせ・診断が 1 件/);
 
   await w.tab('site-inquiries');
   assert.equal(w.el('tab-site-inquiries').hidden, false);
@@ -211,6 +211,29 @@ test('画面：届いていないものが最初の画面で分かり、詳細�
   assert.equal(w.el('siqUndelivered').hidden, true);
   assert.equal(w.el('siqNotice').hidden, true);
   assert.equal(w.el('siqBadge').textContent, '1');
+});
+
+test('画面：お客様への控えだけ失敗したものは、一覧で分かる', async () => {
+  const db = d1();
+  await add(db, '控えも届いた人', { kind: 'consultation', receipt: { ok: true } });
+  const w = await openAdmin(db);
+  await w.tab('site-inquiries');
+  assert.doesNotMatch(w.el('siqList').textContent, /控えの送信に失敗/);
+  await add(db, '控えが届かない人', { kind: 'consultation', receipt: { ok: false } });
+  await w.tab('site-inquiries');
+  assert.match(w.el('siqList').textContent, /控えが届かない人[^詳]*お客様への控えの送信に失敗/);
+  assert.equal(w.el('siqUndelivered').hidden, true, '本部には届いている');
+});
+
+test('画面：結果が分からないものを「届いていない」と言い切らない', async () => {
+  const db = d1();
+  at(db, await add(db, '不明', { mail: null }), 1000);
+  const w = await openAdmin(db);
+  await w.tab('site-inquiries');
+  const help = /<section id="tab-site-inquiries"[\s\S]*?<\/section>/.exec(readFileSync(new URL('../public/admin/index.html', import.meta.url), 'utf8'))[0];
+  assert.doesNotMatch(help, /ここにしかありません/);
+  assert.match(w.el('siqUndelivered').textContent, /不明[\s\S]*メールの結果が不明/);
+  for (const t of [help, w.el('siqNotice').textContent, w.el('siqUndelivered').textContent]) assert.match(t, /届いていない（または届いたか分からない）/);
 });
 
 test('画面：50件を超えたら「続きを見る」で残りが足される', async () => {

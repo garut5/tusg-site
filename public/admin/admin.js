@@ -740,7 +740,7 @@ npx wrangler pages deploy public --project-name=tusg-site --branch=main</pre>
     if (!ok) return;
     badge.textContent = String(data.open);
     notice.appendChild(el("p", {},
-      `本部へのメールが届いていないお問い合わせ・診断が ${data.undelivered} 件あります。 `,
+      `本部へのメールが届いていない（または届いたか分からない）お問い合わせ・診断が ${data.undelivered} 件あります。 `,
       el("button", { type: "button", class: "btn btn--ghost btn--sm", onClick: () => switchTab("site-inquiries") }, "内容を見る")
     ));
   }
@@ -752,7 +752,8 @@ npx wrangler pages deploy public --project-name=tusg-site --branch=main</pre>
           q.name, " ",
           el("span", { class: "adm-tag adm-tag--instant" }, SIQ_KIND[q.kind]),
           el("span", { class: `adm-tag adm-tag--${q.status === "new" ? "warn" : "muted"}` }, q.status === "new" ? "未対応" : "対応済み"),
-          SIQ_MAIL[q.mail_status] && el("span", { class: "adm-tag adm-tag--warn" }, SIQ_MAIL[q.mail_status])
+          SIQ_MAIL[q.mail_status] && el("span", { class: "adm-tag adm-tag--warn" }, SIQ_MAIL[q.mail_status]),
+          q.receipt_status === "failed" && el("span", { class: "adm-tag adm-tag--warn" }, "お客様への控えの送信に失敗")
         ),
         el("div", { class: "adm-list__sub" },
           [q.company, q.topic, q.reference, `受信 ${fmtDate(q.created_at)}`].filter(Boolean).join(" / "))
@@ -780,7 +781,7 @@ npx wrangler pages deploy public --project-name=tusg-site --branch=main</pre>
     const first = data.undelivered;
     if (first.length) {
       top.hidden = false;
-      top.appendChild(el("h3", {}, "メールが届いていないもの"));
+      top.appendChild(el("h3", {}, "メールが届いていない（または届いたか分からない）もの"));
       for (const q of first) top.appendChild(siqRow(q));
     }
     // 上に出したものは、続きのページでも下に重ねて出さない

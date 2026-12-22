@@ -28,5 +28,7 @@ const step=async(n,f)=>{read=wrote=0;const r=await f();console.log(n,r.status,'r
 const c=()=>contact({env,request:new Request('https://tusg.co.jp/api/contact',{method:'POST',body:new URLSearchParams(C)})});
 const d=()=>consult({env,request:new Request('https://tusg.co.jp/api/consultations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(D)})});
 await step('お問い合わせ',c); await step('お問い合わせ（もう一度）',c); await step('診断',d); await step('診断（もう一度）',d);
+await real.prepare("UPDATE site_inquiries SET mail_status = 'failed' WHERE mail_status = 'sent'").run();
+await step('お問い合わせ（メールに失敗した分の送り直し）',c); await step('診断（同）',d);
 console.log(await real.prepare("SELECT kind,mail_status,count(*) n FROM site_inquiries WHERE name<>'n' OR kind='consultation' GROUP BY 1,2").all().then(r=>r.results));
 await mf.dispose();

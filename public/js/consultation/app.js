@@ -46,6 +46,7 @@ const initialState = {
   },
   result: null,
   reference: null,
+  receipt: false, // 控えのメールを送れたと、サーバーが返したときだけ true
   submitting: false,
   errors: {},
 };
@@ -590,6 +591,7 @@ async function submit() {
       render(); return;
     }
     state.reference = data.reference || null;
+    state.receipt = data.receipt === true;
     state.submitting = false;
     save();
     setStep("complete");
@@ -609,7 +611,9 @@ function renderComplete() {
       el("span", null, "受付番号"),
       el("strong", null, state.reference)
     ),
-    el("p", { class: "wiz-lede" }, "ご登録のメールアドレスに自動返信メールをお送りしました。数分経ってもメールが届かない場合は、迷惑メールフォルダをご確認いただくか、下記窓口までご連絡ください。"),
+    el("p", { class: "wiz-lede" }, state.receipt
+      ? "ご登録のメールアドレスに自動返信メールをお送りしました。数分経ってもメールが届かない場合は、迷惑メールフォルダをご確認いただくか、下記窓口までご連絡ください。"
+      : "確認のメールをお送りできなかった可能性があります。メールが届かないときも、ご相談は受け付けています。受付番号をお控えください。"),
     el("p", { class: "wiz-hint" }, "内容を確認後、担当者よりご連絡いたします。"),
     el("div", { class: "wiz-actions" },
       el("a", { href: "/", class: "btn btn--primary" }, "トップページへ戻る"),
