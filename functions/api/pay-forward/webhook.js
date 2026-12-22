@@ -10,7 +10,9 @@
 //   - invoice.payment_succeeded        → payments INSERT (succeeded)
 //   - invoice.payment_failed           → payments INSERT (failed)
 //
-// 冪等性: stripe_events.id (event.id) で既処理チェック
+// 冪等性: 処理の前に stripe_events へ event.id の行を作って番号を確保する。
+//   同じ知らせが同時に届いても、行を作れた1通だけが処理する（メールが2通出るのを防ぐ）。
+//   processed_at = 0 は処理中。済んだら日時と中身を入れる。失敗したら行を消し、Stripe の送り直しに任せる。
 //
 // 署名検証: Stripe-Signature ヘッダを TUSG_STRIPE_WEBHOOK_SECRET で HMAC-SHA256 検証
 //   許容時刻差: ±300 秒
@@ -18,6 +20,8 @@
 import { json } from "./_shared.js";
 
 const SIG_TOLERANCE_SEC = 300;
+// 処理中のままこの時間を過ぎた行は、途中で止まったとみなして、送り直しに処理させる
+const CLAIM_STALE_MS = 5 * 60 * 1000;
 
 export async function onRequestPost({ request, env }) {
   const webhookSecret = env.TUSG_STRIPE_WEBHOOK_SECRET;
@@ -51,13 +55,19 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, status: "skipped", reason: "db not bound" }, 200);
   }
 
-  // 冪等性チェック
-  const already = await db
-    .prepare(`SELECT id FROM stripe_events WHERE id = ? LIMIT 1`)
-    .bind(event.id)
-    .first();
-  if (already) {
+  // 番号の確保（取れた1通だけが先へ進む）
+  let claim;
+  try {
+    claim = await claimEvent(db, event);
+  } catch (e) {
+    return json({ ok: false, message: `Claim error: ${e.message}` }, 500);
+  }
+  if (claim.state === "done") {
     return json({ ok: true, status: "already_processed", event_id: event.id }, 200);
+  }
+  if (claim.state === "busy") {
+    // 200 で返すと、先の1通が失敗したときに送り直しが来なくなる
+    return json({ ok: false, status: "in_progress", event_id: event.id }, 409);
   }
 
   try {
@@ -82,19 +92,62 @@ export async function onRequestPost({ request, env }) {
         break;
     }
   } catch (e) {
-    // 失敗時は event を未記録のまま 500 を返し、Stripe のリトライに任せる
+    // 失敗時は確保を外して 500 を返し、Stripe のリトライに任せる
+    // （外せなくても、CLAIM_STALE_MS を過ぎれば送り直しで処理できる）
+    try {
+      await db
+        .prepare(`DELETE FROM stripe_events WHERE id = ? AND processed_at = 0 AND payload = ?`)
+        .bind(event.id, claim.token)
+        .run();
+    } catch (e2) {
+      console.error("[webhook] claim release failed:", e2?.message || e2);
+    }
     return json({ ok: false, message: `Handler error: ${e.message}` }, 500);
   }
 
-  await db
-    .prepare(
-      `INSERT INTO stripe_events (id, type, processed_at, payload)
-       VALUES (?, ?, ?, ?)`
-    )
-    .bind(event.id, event.type, Date.now(), JSON.stringify(event).slice(0, 100000))
-    .run();
+  try {
+    await db
+      .prepare(`UPDATE stripe_events SET processed_at = ?, payload = ? WHERE id = ?`)
+      .bind(Date.now(), JSON.stringify(event).slice(0, 100000), event.id)
+      .run();
+  } catch (e) {
+    // 処理とメールは済んでいる。500 で返すと送り直しでメールがもう1度出るので、受け取り済みで返す
+    console.error("[webhook] claim close failed:", e?.message || e);
+  }
 
   return json({ ok: true, event_id: event.id, type: event.type }, 200);
+}
+
+/**
+ * event.id の行を作って処理する権利を取る。
+ * mine = 取れた / done = 処理済み / busy = ほかの1通が処理中
+ */
+async function claimEvent(db, event) {
+  const now = Date.now();
+  const token = `claim:${now}:${crypto.randomUUID()}`;
+  const r = await db
+    .prepare(
+      `INSERT INTO stripe_events (id, type, processed_at, payload)
+       VALUES (?, ?, 0, ?) ON CONFLICT(id) DO NOTHING`
+    )
+    .bind(event.id, event.type, token)
+    .run();
+  if (r.meta.changes > 0) return { state: "mine", token };
+
+  const row = await db
+    .prepare(`SELECT processed_at, payload FROM stripe_events WHERE id = ? LIMIT 1`)
+    .bind(event.id)
+    .first();
+  if (!row) return { state: "busy" }; // 直前に失敗して外れた。次の送り直しで処理する
+  if (row.processed_at > 0) return { state: "done" };
+
+  const claimedAt = Number(String(row.payload).split(":")[1]) || 0;
+  if (now - claimedAt < CLAIM_STALE_MS) return { state: "busy" };
+  const taken = await db
+    .prepare(`UPDATE stripe_events SET payload = ? WHERE id = ? AND processed_at = 0 AND payload = ?`)
+    .bind(token, event.id, row.payload)
+    .run();
+  return taken.meta.changes > 0 ? { state: "mine", token } : { state: "busy" };
 }
 
 // -----------------------------------------------------------------------------
