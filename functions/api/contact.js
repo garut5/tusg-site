@@ -1,7 +1,8 @@
 // POST /api/contact  -- お問い合わせフォーム受信ハンドラ (Cloudflare Pages Function)
 //
-// public/contact.html のフォーム項目に合わせて整形し、Resend 経由でメール送信
-// → /thanks.html へリダイレクト。
+// public/contact.html のフォーム項目に合わせて整形し、内容を D1（site_inquiries）に残してから
+// Resend 経由でメール送信 → /thanks.html へリダイレクト。
+// 残せればメールが送れなくても受け付け、残せなくてもメールが送れれば受け付ける。両方駄目なら 502。
 // 旧 /contact.php URL は functions/contact.php.js で 308 redirect し互換維持。
 //
 // 必須シークレット (wrangler pages secret put RESEND_API_KEY で登録):
@@ -14,6 +15,7 @@
 //   CONTACT_REDIRECT   送信成功時の遷移先 (デフォルト: /thanks.html)
 
 import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 
 // ---- 定数 (consultations.js と同じポリシー) ----
 const ALLOWED_ORIGINS = new Set([
@@ -117,7 +119,7 @@ function validate(fields) {
   return errors;
 }
 
-function buildMailBodies(fields, consent) {
+function buildMailBodies(fields, consent, saved) {
   const inquiryText = INQUIRY_LABELS[fields.inquiryType] || "未選択";
 
   const rows = [
@@ -129,6 +131,7 @@ function buildMailBodies(fields, consent) {
     ["電話番号", sanitizeSingleLine(fields.phone || "", 20)],
     ["同意", `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`],
   ];
+  if (!saved) rows.push(["管理画面への保存", "失敗（管理画面には出ません。このメールで対応してください）"]);
   const msg = sanitizeText(fields.message || "", 2000);
 
   const text =
@@ -158,39 +161,10 @@ function buildMailBodies(fields, consent) {
   return { text, html, mailSubject: `【TUSG】${sanitizeSingleLine(fields.subject || "お問い合わせ", 150)}` };
 }
 
-async function sendViaResend(env, { fromName, fromEmail, toEmail, replyTo, subject, text, html }) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${fromName} <${fromEmail}>`,
-      to: [toEmail],
-      reply_to: replyTo || undefined,
-      subject,
-      text,
-      html,
-    }),
-  });
-
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Resend ${res.status}: ${detail.slice(0, 200)}`);
-  }
-}
-
 export async function onRequestPost({ request, env }) {
-  if (!env.RESEND_API_KEY) {
-    return new Response("Mail service is not configured.", { status: 500 });
-  }
   const toEmail = env.CONTACT_TO_EMAIL;
   const fromEmail = env.CONTACT_FROM_EMAIL;
   const fromName = env.CONTACT_FROM_NAME || "TUSGコーポレートサイト";
-  if (!toEmail || !fromEmail) {
-    return new Response("Mail service is not configured.", { status: 500 });
-  }
 
   // Origin check (best-effort — 同一オリジン POST では省略されることがある)
   const origin = request.headers.get("origin");
@@ -222,7 +196,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
   } catch (err) {
-    console.error("contact: parse error:", err.message);
+    console.error("contact: parse error:", err?.name); // 説明文には送られた中身が入ることがある
     return new Response("Invalid request body", { status: 400 });
   }
   if (!fields || typeof fields !== "object") {
@@ -257,22 +231,34 @@ export async function onRequestPost({ request, env }) {
     now: consent.at,
   });
 
-  const { text, html, mailSubject } = buildMailBodies(fields, consent);
-  const replyTo = isValidEmail(fields.email) ? fields.email : null;
+  const saved = await saveInquiry(env.TUSG_DB, {
+    kind: "contact",
+    name: fields.name,
+    company: fields.companyName,
+    email: fields.email,
+    phone: fields.phone,
+    topic: INQUIRY_LABELS[fields.inquiryType] || "未選択",
+    subject: fields.subject,
+    message: fields.message,
+    consent,
+  });
 
-  try {
-    await sendViaResend(env, {
-      fromName,
-      fromEmail,
-      toEmail,
-      replyTo,
-      subject: mailSubject,
-      text,
-      html,
-    });
-  } catch (err) {
-    console.error("contact: send failed:", err.message);
-    return new Response("送信に失敗しました。少し時間を置いてお試しください。", { status: 502 });
+  // 二度押し・送り直しは、最初の1件で受け付け済み（メールも出さない）
+  if (!saved?.duplicate) {
+    const { text, html, mailSubject } = buildMailBodies(fields, consent, Boolean(saved));
+    const mail = toEmail && fromEmail
+      ? await sendMail(env, {
+          from: `${fromName} <${fromEmail}>`,
+          to: [toEmail],
+          reply_to: fields.email.trim(),
+          subject: mailSubject,
+          text,
+          html,
+        })
+      : { ok: false, error: "not_configured" };
+    if (!mail.ok) console.error("contact: send failed:", mail.error);
+    if (saved) await markMail(env.TUSG_DB, saved.id, { mail });
+    else if (!mail.ok) return new Response("送信に失敗しました。少し時間を置いてお試しください。", { status: 502 });
   }
 
   const redirectTo = env.CONTACT_REDIRECT || "/thanks.html";

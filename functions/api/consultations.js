@@ -2,7 +2,7 @@
 //
 // 30秒無料診断の最終送信を受け付ける Pages Function。
 // - サーバー側バリデーション
-// - 二重送信対策 (Idempotency-Key ヘッダの短期メモリキャッシュ、Cloudflare 単一 isolate 前提の best-effort)
+// - 二重送信対策 (同じ中身は site_inquiries で1件にまとめる。Idempotency-Key の短期メモリキャッシュは、残せないときの備え)
 // - Content-Type / Origin 検証
 // - honeypot (payload._gotcha, payload.contact.nickname)
 // - Resend で TUSG宛通知 + お客様宛受付メールを送信
@@ -15,9 +15,11 @@
 //   CONSULTATION_NOTIFICATION_CC 例: (空でも可)
 //   SITE_URL                     例: https://tusg.co.jp
 //
-// 同意の記録だけ D1（consents）に残す。ご相談の内容はメールで届く。
+// 同意（consents）とご相談の内容（site_inquiries）を D1 に残してから、メールを送る。
+// 残せればメールが送れなくても受け付け、残せなくてもメールが送れれば受け付ける。両方駄目なら 502。
 
 import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 import { COMMON_QUESTIONS, BRANCH_QUESTIONS } from "../../public/js/consultation/config.js";
 import { isAllowedOption } from "../../public/js/consultation/logic.js";
 
@@ -134,22 +136,6 @@ async function generateReference() {
   return `TUSG-${y}${m}${d}-${hex}`;
 }
 
-// ---- Resend 送信 ----
-async function sendMail(env, opts) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(opts),
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Resend ${res.status}: ${detail.slice(0, 200)}`);
-  }
-}
-
 /** 質問への回答を、画面と同じ問いの文で並べる。画面に無い問い・選択肢は載せない */
 function answerRows(payload) {
   const rows = [];
@@ -173,16 +159,37 @@ function answerRows(payload) {
   return rows;
 }
 
-function buildInternalMail(payload, ref, consent) {
+const METHOD_LABELS = { email: "メール", phone: "電話", any: "どちらでもよい" };
+
+/** 管理画面に残す回答。名前・連絡先・自由記述（別の欄）のほかを全部並べる */
+function savedAnswers(payload, consent) {
+  const c = payload.contact;
+  const answers = answerRows(payload);
+  const { industry, desired_timing: timing, budget } = payload.common || {};
+  // 選択肢に無い値は answerRows に出ないので、メールと同じくそのまま残す
+  const rest = [["業種", industry], ["希望時期", timing], ["予算感", budget]].filter(([, v]) => !answers.some(([, x]) => x === v));
+  return [
+    ["整理結果", payload.result?.category_title],
+    ...answers,
+    ...rest,
+    ["希望連絡方法", METHOD_LABELS[c.preferredContactMethod]],
+    ["連絡しやすい時間帯", c.preferredContactTime],
+    ["都道府県", c.prefecture],
+    ["WebサイトURL", c.websiteUrl],
+    ["ご案内のメール", consent.marketing ? "希望する" : "希望しない"],
+  ].filter(([, v]) => typeof v === "string" && v.trim());
+}
+
+function buildInternalMail(payload, ref, consent, saved) {
   const primaryLabel = PRIMARY_LABELS[payload.primary_issue] || "未分類";
   const c = payload.contact || {};
   const industry = payload.common?.industry || "未回答";
   const timing = payload.common?.desired_timing || "未回答";
   const budget = payload.common?.budget || "未回答";
   const resultTitle = payload.result?.category_title || "参考情報 (未分類)";
-  const method = { email: "メール", phone: "電話", any: "どちらでもよい" }[c.preferredContactMethod] || "未指定";
+  const method = METHOD_LABELS[c.preferredContactMethod] || "未指定";
 
-  // 回答と自由記述は、このメールのほかに残る所が無いので、全部載せる。
+  // 残せなかったときはこのメールが唯一の控えになるので、回答と自由記述も全部載せる。
   const answers = answerRows(payload);
   const freeText = typeof payload.free_text === "string" ? payload.free_text.trim() : "";
   const consentLine = `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`;
@@ -193,6 +200,7 @@ function buildInternalMail(payload, ref, consent) {
     ["WebサイトURL", c.websiteUrl],
     ["同意", consentLine],
     ["ご案内のメール", marketingLine],
+    ["管理画面への保存", saved ? "" : "失敗（管理画面には出ません。このメールで対応してください）"],
   ].filter(([, v]) => v);
   const text = [
     `TUSGコーポレートサイトに新しいご相談が届きました。`,
@@ -254,7 +262,7 @@ function buildCustomerMail(payload, ref, env) {
   const industry = payload.common?.industry;
   const timing = payload.common?.desired_timing;
   const budget = payload.common?.budget;
-  const method = { email: "メール", phone: "電話", any: "どちらでもよい" }[c.preferredContactMethod];
+  const method = METHOD_LABELS[c.preferredContactMethod];
   const freeText = typeof payload.free_text === "string" ? payload.free_text.trim() : "";
 
   // 出したい順に (ラベル, 値) を並べ、値があるものだけ表示する
@@ -425,9 +433,6 @@ function checkRateLimit(id) {
 // ---- Main handler ----
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
-      return json({ ok: false, message: "Mail service is not configured." }, 500);
-    }
     const to = env.CONSULTATION_NOTIFICATION_TO || env.CONTACT_TO_EMAIL || "info@tusg.co.jp";
     const cc = env.CONSULTATION_NOTIFICATION_CC ? [env.CONSULTATION_NOTIFICATION_CC] : undefined;
 
@@ -497,6 +502,7 @@ export async function onRequestPost({ request, env }) {
     const fromEmail = env.RESEND_FROM_EMAIL;
     const fromName = env.RESEND_FROM_NAME || "TUSGコーポレートサイト";
     const from = `${fromName} <${fromEmail}>`;
+    const send = async (mail) => (fromEmail ? sendMail(env, { from, ...mail }) : { ok: false, error: "not_configured" });
 
     // 同意の記録（残せなくても送信は止めない）
     const consent = { version: PRIVACY_VERSION, at: Date.now(), marketing: payload.consent.marketing === true };
@@ -511,37 +517,46 @@ export async function onRequestPost({ request, env }) {
       consent.marketingId = await recordConsent(env.TUSG_DB, request, { kind: "marketing", ...who });
     }
 
-    const internal = buildInternalMail(payload, ref, consent);
+    const saved = await saveInquiry(env.TUSG_DB, {
+      kind: "consultation",
+      reference: ref,
+      name: payload.contact.contactName,
+      company: payload.contact.companyName,
+      email: payload.contact.email,
+      phone: payload.contact.phone,
+      topic: PRIMARY_LABELS[payload.primary_issue],
+      message: payload.free_text,
+      answers: savedAnswers(payload, consent),
+      consent,
+    });
+    // 二度押し・送り直しは、最初の1件の受付番号を返す（メールも出さない）
+    if (saved?.duplicate) return json({ ok: true, reference: saved.reference, cached: true });
+
+    const internal = buildInternalMail(payload, ref, consent, Boolean(saved));
     const customer = buildCustomerMail(payload, ref, env);
 
-    // 内部通知は必須。失敗した場合はエラーを返す。
-    try {
-      await sendMail(env, {
-        from,
-        to: [to],
-        cc,
-        reply_to: payload.contact?.email && isValidEmail(payload.contact.email) ? payload.contact.email : undefined,
-        subject: `【TUSG公式サイト】新しいご相談が届きました｜受付番号：${ref}`,
-        text: internal.text,
-        html: internal.html,
-      });
-    } catch (e) {
-      console.error("internal mail failed:", e.message);
-      return json({ ok: false, message: "送信に失敗しました。少し時間を置いてお試しください。" }, 502);
+    const mail = await send({
+      to: [to],
+      cc,
+      reply_to: payload.contact.email.trim(),
+      subject: `【TUSG公式サイト】新しいご相談が届きました｜受付番号：${ref}`,
+      text: internal.text,
+      html: internal.html,
+    });
+    if (!mail.ok) {
+      console.error("internal mail failed:", mail.error);
+      if (!saved) return json({ ok: false, message: "送信に失敗しました。少し時間を置いてお試しください。" }, 502);
     }
 
     // 顧客宛受付メールは best-effort (失敗しても相談自体は成立させる)
-    try {
-      await sendMail(env, {
-        from,
-        to: [payload.contact.email],
-        subject: `【合同会社TUSG】ご相談を受け付けました｜${ref}`,
-        text: customer.text,
-        html: customer.html,
-      });
-    } catch (e) {
-      console.error("customer mail failed:", e.message);
-    }
+    const receipt = await send({
+      to: [payload.contact.email],
+      subject: `【合同会社TUSG】ご相談を受け付けました｜${ref}`,
+      text: customer.text,
+      html: customer.html,
+    });
+    if (!receipt.ok) console.error("customer mail failed:", receipt.error);
+    if (saved) await markMail(env.TUSG_DB, saved.id, { mail, receipt });
 
     if (idemKey) rememberIdempotency(idemKey, ref);
     return json({ ok: true, reference: ref });

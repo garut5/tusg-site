@@ -16,7 +16,7 @@ const walk = (dir, re) =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`, re) : re.test(e.name) ? [`${dir}/${e.name}`] : []);
 const HTML = walk('public', /\.html$/);
-const DOCS = ['privacy', 'compliance', 'policies', '2026-12-revision'].map((n) => `legal/${n}.md`);
+const DOCS = ['privacy', 'compliance', 'policies', '2026-12-revision', '2026-12-inquiry-storage'].map((n) => `legal/${n}.md`);
 const textOf = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, '');
 
 test('公開のページが、legal/ の文と日付から作ったものと同じ（作り直し忘れ・手直し）', () => {
@@ -134,6 +134,33 @@ test('サーバーがお客様の情報を送る先が、全部ポリシーの�
     }
   }
   assert.ok(seen.has('api.resend.com') && seen.has('api.stripe.com'), '読み先を間違えている');
+});
+
+// D1 の表 → ポリシー第3項の Cloudflare の行にあるはずの言葉
+const STORED = {
+  consents: '同意の記録', site_inquiries: 'お問い合わせと30秒無料診断の内容', pay_forward_inquiries: '見積の依頼',
+  customers: '申込みと契約の情報', subscriptions: '申込みと契約の情報', payments: '申込みと契約の情報', customer_quotes: '申込みと契約の情報',
+  stripe_events: '申込みと契約の情報',
+  // 以下は、お客様の情報を入れない表
+  services: null, service_costs: null, cost_assumptions: null, pricing_rules: null, admin_audit_logs: null,
+};
+test('サーバーがデータベースに残すお客様の情報が、全部ポリシーの第3項の Cloudflare の行にある', () => {
+  const row = read('legal/privacy.md').split('\n').find((l) => l.startsWith('| Cloudflare, Inc. |'));
+  const seen = new Set();
+  for (const f of walk('functions', /\.js$/)) {
+    for (const [, table] of read(f).matchAll(/INSERT (?:OR \w+ )?INTO\s+([a-z_]+)/g)) {
+      seen.add(table);
+      assert.ok(table in STORED, `${f} が ${table} に書いている。お客様の情報ならポリシー第3項に足してから、ここに足す`);
+      if (STORED[table]) assert.ok(row.includes(STORED[table]), `ポリシー第3項の Cloudflare の行に「${STORED[table]}」が無い（${f} → ${table}）`);
+    }
+  }
+  assert.ok(seen.has('consents') && seen.has('site_inquiries'), '読み先を間違えている');
+});
+
+test('公開した改定のお知らせは、公開した日のまま（次の改定で日付が動かない）', () => {
+  const [y, m, d] = '2026-12-23'.split('-').map(Number);
+  assert.ok(textOf(read('public/policies/2026-12-revision.html')).includes(`${y}年${m}月${d}日合同会社TUSG`));
+  assert.match(read('public/sitemap.xml'), /compliance\.html<\/loc><lastmod>2026-12-23</);
 });
 
 test('ページの中のリンクの行き先がある（住所と #の印）', () => {

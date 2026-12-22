@@ -51,6 +51,7 @@
     $$(".adm-tabs button").forEach((b) =>
       b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false")
     );
+    if (name === "site-inquiries") loadSiteInquiries();
     if (name === "services") loadServices();
     if (name === "assumptions") loadAssumptions();
     if (name === "pricing") loadPricingSetup();
@@ -91,6 +92,7 @@
       ));
     }
     if (!data.status.d1_bound) grid.appendChild(adminGuidance(data));
+    else loadSiteInquiryCount();
   }
   function adminGuidance(data) {
     const g = el("div", { class: "adm-guidance" });
@@ -716,6 +718,131 @@ npx wrangler pages deploy public --project-name=tusg-site --branch=main</pre>
     } else {
       toast(r.data.message || "更新失敗", "err");
     }
+  });
+
+  // -------------------- お問い合わせ・30秒無料診断 --------------------
+  const SIQ = "/api/admin/site-inquiries";
+  const SIQ_KIND = { contact: "お問い合わせ", consultation: "無料診断" };
+  // 送れたときは何も出さない
+  const SIQ_MAIL = { failed: "メール送信に失敗", pending: "メールの結果が不明" };
+  let siqCurrent = null;
+  let siqNext = null;
+  let siqOnTop = new Set();
+
+  function clear(box) { while (box.firstChild) box.removeChild(box.firstChild); return box; }
+
+  async function loadSiteInquiryCount() {
+    const { ok, data } = await api(`${SIQ}?count=1`);
+    const badge = $("#siqBadge");
+    const notice = clear($("#siqNotice"));
+    badge.hidden = !ok || data.open === 0;
+    notice.hidden = !ok || data.undelivered === 0;
+    if (!ok) return;
+    badge.textContent = String(data.open);
+    notice.appendChild(el("p", {},
+      `本部へのメールが届いていないお問い合わせ・診断が ${data.undelivered} 件あります。 `,
+      el("button", { type: "button", class: "btn btn--ghost btn--sm", onClick: () => switchTab("site-inquiries") }, "内容を見る")
+    ));
+  }
+
+  function siqRow(q) {
+    return el("div", { class: "adm-list__item" },
+      el("div", { class: "adm-list__main" },
+        el("div", { class: "adm-list__title" },
+          q.name, " ",
+          el("span", { class: "adm-tag adm-tag--instant" }, SIQ_KIND[q.kind]),
+          el("span", { class: `adm-tag adm-tag--${q.status === "new" ? "warn" : "muted"}` }, q.status === "new" ? "未対応" : "対応済み"),
+          SIQ_MAIL[q.mail_status] && el("span", { class: "adm-tag adm-tag--warn" }, SIQ_MAIL[q.mail_status])
+        ),
+        el("div", { class: "adm-list__sub" },
+          [q.company, q.topic, q.reference, `受信 ${fmtDate(q.created_at)}`].filter(Boolean).join(" / "))
+      ),
+      el("div", { class: "adm-list__actions" },
+        el("button", { type: "button", class: "btn", onClick: () => showSiteInquiry(q.id) }, "詳細"))
+    );
+  }
+
+  async function loadSiteInquiries(more = false) {
+    const list = $("#siqList");
+    const top = $("#siqUndelivered");
+    const next = $("#siqMore");
+    next.disabled = true;
+    const { ok, data } = await api(
+      `${SIQ}?status=${$("#siqStatus").value || "new"}${more ? `&before=${encodeURIComponent(siqNext)}` : ""}`);
+    next.disabled = false;
+    if (!ok && more) { toast(data.message || "続きを読めませんでした", "err"); return; }
+    if (!more) { clear(list); clear(top).hidden = true; }
+    if (!ok) {
+      next.hidden = true;
+      list.appendChild(el("div", { class: "muted" }, data.message || "読めませんでした"));
+      return;
+    }
+    const first = data.undelivered;
+    if (first.length) {
+      top.hidden = false;
+      top.appendChild(el("h3", {}, "メールが届いていないもの"));
+      for (const q of first) top.appendChild(siqRow(q));
+    }
+    // 上に出したものは、続きのページでも下に重ねて出さない
+    if (!more) siqOnTop = new Set(first.map((q) => q.id));
+    const rest = data.inquiries.filter((q) => !siqOnTop.has(q.id));
+    for (const q of rest) list.appendChild(siqRow(q));
+    if (!more && !rest.length) list.appendChild(el("div", { class: "muted" }, first.length ? "ほかにはありません" : "ありません"));
+    siqNext = data.next;
+    next.hidden = !siqNext;
+    if (!more) loadSiteInquiryCount();
+  }
+  $("#siqStatus").addEventListener("change", () => loadSiteInquiries());
+  $("#siqMore").addEventListener("click", () => loadSiteInquiries(true));
+
+  async function showSiteInquiry(id) {
+    const body = clear($("#siqDetailBody"));
+    const toggle = $("#siqToggle");
+    siqCurrent = null;
+    toggle.disabled = true;
+    body.appendChild(el("div", { class: "muted" }, "読み込んでいます…"));
+    $("#siqDetailModal").showModal();
+    const { ok, data } = await api(`${SIQ}?id=${encodeURIComponent(id)}`);
+    clear(body);
+    if (!ok) { body.appendChild(el("div", { class: "muted" }, data.message || "読めませんでした")); return; }
+    const q = data.inquiry;
+    siqCurrent = q;
+    toggle.textContent = q.status === "new" ? "対応済みにする" : "未対応に戻す";
+    toggle.disabled = false;
+    body.appendChild(el("h3", {}, `${SIQ_KIND[q.kind]}（${q.status === "new" ? "未対応" : "対応済み"}）`));
+    const lines = [
+      ["受信", fmtDate(q.created_at)],
+      ["受付番号", q.reference],
+      ["お名前", q.name],
+      ["会社名", q.company],
+      ["メール", q.email],
+      ["電話", q.phone],
+      [q.kind === "contact" ? "お問い合わせ種別" : "優先したい内容", q.topic],
+      ["件名", q.subject],
+      ...q.answers,
+    ];
+    for (const [k, v] of lines) if (v) body.appendChild(kv(k, v));
+    body.appendChild(el("h4", {}, q.kind === "contact" ? "お問い合わせ内容" : "自由記述"));
+    body.appendChild(el("div", { style: "white-space:pre-wrap;background:#fafafa;padding:12px;border-radius:6px;font-size:13px;margin-bottom:12px;" }, q.message || "（記入なし）"));
+    body.appendChild(kv("本部へのメール", q.mail_status === "sent" ? "送信済み" : `${SIQ_MAIL[q.mail_status]}${q.mail_error ? `（${q.mail_error}）` : ""}`));
+    if (q.kind === "consultation") {
+      body.appendChild(kv("お客様への控えのメール", { sent: "送信済み", failed: "送信に失敗" }[q.receipt_status] || "結果が不明"));
+    }
+    body.appendChild(kv("同意", `プライバシーポリシー ${q.policy_version} の版（${fmtDate(q.consented_at)}）`));
+    if (q.handled_at) body.appendChild(kv("対応済みにした人", `${q.handled_by}（${fmtDate(q.handled_at)}）`));
+  }
+  $("#siqDetailClose").addEventListener("click", () => $("#siqDetailModal").close());
+
+  $("#siqToggle").addEventListener("click", async () => {
+    if (!siqCurrent) return;
+    const status = siqCurrent.status === "new" ? "done" : "new";
+    $("#siqToggle").disabled = true;
+    const r = await api(`${SIQ}?id=${encodeURIComponent(siqCurrent.id)}`, { method: "PATCH", body: { status } });
+    $("#siqToggle").disabled = false;
+    if (!r.ok) { toast(r.data.message || "更新できませんでした", "err"); return; }
+    toast(status === "done" ? "対応済みにしました" : "未対応に戻しました", "ok");
+    $("#siqDetailModal").close();
+    loadSiteInquiries();
   });
 
   // -------------------- Subscriptions --------------------

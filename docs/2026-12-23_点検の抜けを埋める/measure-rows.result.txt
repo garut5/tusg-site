@@ -1,0 +1,8 @@
+お問い合わせ 303 rows_read 5 rows_written 10
+お問い合わせ（もう一度） 303 rows_read 3 rows_written 3
+診断 200 rows_read 5 rows_written 13
+診断（もう一度） 200 rows_read 3 rows_written 6
+[
+  { kind: 'consultation', mail_status: 'sent', n: 1 },
+  { kind: 'contact', mail_status: 'sent', n: 1 }
+]

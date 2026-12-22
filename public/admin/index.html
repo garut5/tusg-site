@@ -6,7 +6,7 @@
 <title>TUSG 管理画面｜Pay Forward</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-<link rel="stylesheet" href="/admin/admin.css?v=5">
+<link rel="stylesheet" href="/admin/admin.css?v=6">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
   </div>
   <nav class="adm-tabs" role="tablist">
     <button role="tab" data-tab="dashboard" aria-selected="true">ダッシュボード</button>
+    <button role="tab" data-tab="site-inquiries" aria-selected="false">お問い合わせ・診断<span id="siqBadge" class="adm-count" hidden></span></button>
     <button role="tab" data-tab="services" aria-selected="false">サービス</button>
     <button role="tab" data-tab="assumptions" aria-selected="false">原価前提値</button>
     <button role="tab" data-tab="pricing" aria-selected="false">料金計算</button>
@@ -33,6 +34,7 @@
 
   <!-- Dashboard -->
   <section id="tab-dashboard" class="adm-tab" aria-labelledby="hdr-dashboard">
+    <div id="siqNotice" class="adm-guidance" hidden></div>
     <h2 id="hdr-dashboard">現在の状態</h2>
     <div id="statusCards" class="adm-status-grid">
       <div class="adm-card adm-card--placeholder">loading…</div>
@@ -47,6 +49,28 @@
         <li>個別見積のサービス (HP 制作等) は<strong>個別見積</strong>タブで顧客ごとに発行</li>
       </ol>
     </div>
+  </section>
+
+  <!-- お問い合わせ・診断 -->
+  <section id="tab-site-inquiries" class="adm-tab" hidden aria-labelledby="hdr-site-inquiries">
+    <div class="adm-section-head">
+      <h2 id="hdr-site-inquiries">お問い合わせ・30秒無料診断</h2>
+      <label class="muted small">状態:
+        <select id="siqStatus">
+          <option value="new">未対応</option>
+          <option value="done">対応済み</option>
+          <option value="all">すべて</option>
+        </select>
+      </label>
+    </div>
+    <p class="muted small">
+      会社サイトのフォームから届いた内容です。同じ内容は、ふだんはメールでも届きます。
+      「メールが届いていないもの」は、ここにしかありません。内容を確かめて、お客様へご連絡ください。
+      詳細を開いた人と、対応済みにした人は記録に残ります。
+    </p>
+    <div id="siqUndelivered" class="adm-guidance" hidden></div>
+    <div id="siqList" class="adm-list"></div>
+    <div class="adm-form__actions"><button type="button" class="btn btn--ghost" id="siqMore" hidden>続きを見る</button></div>
   </section>
 
   <!-- Services -->
@@ -242,6 +266,16 @@
 </dialog>
 
 <!-- ============ Modal: Inquiry detail ============ -->
+<dialog id="siqDetailModal" class="adm-modal adm-modal--wide">
+  <div style="padding:16px 20px;">
+    <div class="adm-form__actions" style="justify-content:space-between;">
+      <button type="button" class="btn btn--primary" id="siqToggle" disabled>対応済みにする</button>
+      <button type="button" class="btn btn--ghost" id="siqDetailClose">閉じる</button>
+    </div>
+    <div id="siqDetailBody"></div>
+  </div>
+</dialog>
+
 <dialog id="inqDetailModal" class="adm-modal adm-modal--wide">
   <div style="padding:4px;">
     <div class="adm-form__actions" style="justify-content:space-between;">
@@ -416,6 +450,6 @@
 
 <div id="toast" class="adm-toast" aria-live="polite" hidden></div>
 
-<script src="/admin/admin.js?v=6" defer></script>
+<script src="/admin/admin.js?v=7" defer></script>
 </body>
 </html>
