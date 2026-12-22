@@ -82,6 +82,9 @@ const pastNote = (s) => `<section class="section legal-past"><div class="contain
 
 /** 作るページの全部と、版ごとの指紋 */
 export function build() {
+  if (REVISED_ON <= REVISION_2026_12) {
+    throw new Error(`REVISED_ON（${REVISED_ON}）は、公開済みの版（${REVISION_2026_12}）より後の日にする。同じ日にすると、公開した版が新しい文で上書きされる`);
+  }
   const doc = (f) => mdToHtml(fill(read(`legal/${f}.md`)));
   const privacy = doc("privacy");
   const compliance = doc("compliance");
@@ -146,7 +149,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const bad = Object.entries(hashes).filter(([v, h]) => PRIVACY_VERSIONS[v] !== h);
   if (bad.length) {
     console.error("functions/_legal.js の PRIVACY_VERSIONS と本文の指紋が違います。");
-    console.error("公開した後の文を変えるなら、REVISED_ON を新しい日にして、版を足してください。公開の前なら、次に直してください：");
+    console.error("公開した後の文を変えるなら、REVISED_ON を新しい日にして、版を足してください。まだ公開していない版なら、次に直してください：");
     for (const [v, h] of bad) console.error(`  "${v}": "${h}",`);
     process.exit(1);
   }

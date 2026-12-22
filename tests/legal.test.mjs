@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build, sha256 } from '../scripts/build-legal.mjs';
-import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS, REVISED_ON } from '../functions/_legal.js';
+import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS, REVISED_ON, REVISION_2026_12 } from '../functions/_legal.js';
 
 /**
  * 規約・ポリシーの文と、実物（画面・コード）が食い違ったら落ちるテスト。
@@ -52,6 +54,59 @@ test('公開した版は、固定のページの本文が全部、指紋どお�
     // 過去の版の上に足した断りは、当時の本文ではないので除く
     const body = m[1].replace(/^<section class="section legal-past">.*<\/section>\n/, '');
     assert.equal(sha256(body), h, `版 ${v} の固定のページが書き換わっている。元に戻し、変えるなら新しい版にする`);
+  }
+});
+
+// 公開した版の指紋。_legal.js とは別にここにも持つ（_legal.js の値ごと書き換えても見つける）。
+// 足すだけにし、ある行は直さない。次の改定で REVISED_ON を進めるとき、公開した版をここに足す。
+const PUBLISHED = {
+  '2026-06-30': '45abf847f08b1b363657105a8c2b40fd23f337d894d6564d587326cc36ab5081',
+  '2026-12-23': '59076339b377e8b5f4c42204479b72df5549268228158358f4e3eebdda99db08',
+};
+test('公開済みの版の指紋が、公開したときのまま。いまの版は、公開済みの版より後の日', () => {
+  for (const [v, h] of Object.entries(PUBLISHED)) {
+    assert.equal(PRIVACY_VERSIONS[v], h, `公開済みの版 ${v} の指紋が変わっている。元に戻し、REVISED_ON を新しい日にする`);
+  }
+  for (const v of Object.keys(PRIVACY_VERSIONS)) {
+    if (v !== REVISED_ON) assert.ok(v in PUBLISHED, `過去の版 ${v} を PUBLISHED に足す`);
+  }
+  assert.ok(REVISED_ON > REVISION_2026_12, `REVISED_ON は ${REVISION_2026_12} より後の日にする`);
+});
+
+test('出す日を直す手順（_legal.js の説明）：公開済みの日では止まり、後の日なら作れて、公開済みの版は変わらない', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tusg-legal-'));
+  try {
+    for (const d of ['legal', 'functions', 'scripts', 'public', 'package.json']) cpSync(join(root, d), join(dir, d), { recursive: true });
+    const at = (p) => join(dir, p);
+    const legal = read('functions/_legal.js');
+    const run = () => spawnSync(process.execPath, [at('scripts/build-legal.mjs')], { encoding: 'utf8' });
+    const setDay = (day) => legal.replace(/(REVISED_ON = ")[^"]*/, `$1${day}`);
+    const row = new RegExp(`  "${REVISED_ON}": "[0-9a-f]{64}",\n`);
+    assert.match(legal, row);
+    const page = `public/policies/privacy-${REVISION_2026_12}.html`;
+    rmSync(at(`public/policies/privacy-${REVISED_ON}.html`));
+
+    // 公開済みの版と同じ日。指紋を新しい文の値に直しても、日で止まる
+    writeFileSync(at('functions/_legal.js'), setDay(REVISION_2026_12).replace(row, ''));
+    const same = run();
+    assert.equal(same.status, 1);
+    assert.match(same.stderr, /公開済みの版（[\d-]+）より後の日にする/);
+    assert.equal(readFileSync(at(page), 'utf8'), read(page));
+
+    // 後の日。1度止まって指紋が出る → その値に直すと作れる
+    const later = '2099-01-02';
+    const moved = setDay(later).replace(row, (r) => r.replace(REVISED_ON, later));
+    writeFileSync(at('functions/_legal.js'), moved);
+    const first = run();
+    assert.equal(first.status, 1);
+    const shown = new RegExp(`"${later}": "([0-9a-f]{64})"`).exec(first.stderr);
+    assert.ok(shown, '直す指紋が画面に出ない');
+    writeFileSync(at('functions/_legal.js'), moved.replace(new RegExp(`("${later}": ")[0-9a-f]{64}`), `$1${shown[1]}`));
+    assert.equal(run().status, 0);
+    assert.ok(existsSync(at(`public/policies/privacy-${later}.html`)));
+    assert.equal(readFileSync(at(page), 'utf8'), read(page), '公開済みの版のページが変わった');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
