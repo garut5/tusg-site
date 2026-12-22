@@ -1,0 +1,83 @@
+$ git rev-parse --short origin/main → 44cbe4e（main のままの写し）
+$ npm test
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+exit=0
+
+$ node tests/autopost.test.mjs
+== GENRES ==
+  ✓ 7 keys
+  ✓ MON label
+  ✓ SUN key
+== genreOfDate ==
+  ✓ Monday JST → MEO
+  ✓ Sunday JST → tusg_way
+  ✓ Saturday JST → pitfalls
+== buildCaption ==
+  ✓ has title bracket
+  ✓ has body
+  ✗ has CTA URL
+  ✓ has base hashtag
+  ✓ has genre hashtag
+  ✓ caption within limit
+== assertCaption ==
+  ✓ non-string throws
+  ✓ too-long throws
+
+== 13 passed, 1 failed ==
+exit=1
+
+$ node --test tests/subsidy-calculator.test.mjs
+  duration_ms: 0.05756
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 549.704045
+exit=0
