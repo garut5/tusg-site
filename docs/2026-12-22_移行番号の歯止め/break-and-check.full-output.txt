@@ -1,0 +1,4573 @@
+====================================================================================================
+== 壊す前
+== exit 0
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.878235
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 0.878309
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.408871
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.277705
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.521629
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 25.013659
+  type: 'test'
+  ...
+# (node:28833) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 33.531809
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.402332
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.174786
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.127714
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.131236
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.181718
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.135106
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.170145
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 19.933721
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.459875
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.230969
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 27.407908
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.275906
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.12482
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.145218
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.142644
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.076014
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.175839
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.169793
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 32.180238
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.248063
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.129104
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.092696
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.270196
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.061033
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 758.769394
+
+
+====================================================================================================
+== 01 同じ番号の .sql を1本足す（pay-forward/0004_dup_check.sql。0004 が2本）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.87151
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+not ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 29.476137
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    同じ番号の移行が2つある:
+      - migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql
+    直し方: 後から作ったほうを、そのフォルダーのいちばん大きい番号の次に振り直す（このファイルの冒頭）
+    + actual - expected
+    
+    + [
+    +   'migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:109:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.340419
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.194198
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.545909
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 28.384625
+  type: 'test'
+  ...
+# (node:28966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.408198
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 17.765067
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.148751
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.10156
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.120144
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.191108
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.13053
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.118724
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 11.059604
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.470699
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.182806
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 26.000356
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.245956
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.126417
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.119715
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.070187
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.061772
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.191225
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.164233
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.069161
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.093067
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.140874
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.086968
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.242254
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.064089
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 694.870604
+
+
+====================================================================================================
+== 02 番号を1つ飛ばして足す（pay-forward/0006_gap.sql。0005 が無い）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.925129
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 48.199627
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.392157
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+not ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 12.898853
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    番号が飛んでいる:
+      - migrations/pay-forward/ に 0005 が無い
+    + actual - expected
+    
+    + [
+    +   'migrations/pay-forward/ に 0005 が無い'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/pay-forward/ に 0005 が無い'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:134:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 23.591304
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 1.170242
+  type: 'test'
+  ...
+# (node:29089) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 15.292253
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.372248
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.129566
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.162093
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.13462
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.175099
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 20.420701
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.190489
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.582019
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.345165
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 10.795646
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 0.368137
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.205016
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.146053
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.131932
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.076964
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.06749
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.173683
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.168626
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.07327
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.105519
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.169646
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 13.075841
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.388905
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.098856
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 809.524875
+
+
+====================================================================================================
+== 03 桁の足りない名前（pay-forward/5_short.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.828415
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 25.082265
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+not ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 1.279476
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    名前の体裁が違う（4けたの番号＋_＋英小文字・数字・_＋.sql にする）:
+      - pay-forward/5_short.sql
+    + actual - expected
+    
+    + [
+    +   'pay-forward/5_short.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'pay-forward/5_short.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:120:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 17.095286
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.619516
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 1.126833
+  type: 'test'
+  ...
+# (node:29248) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 11.032506
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.433102
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.133269
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.104903
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 16.427331
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.226778
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.137534
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.132686
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.608361
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.336389
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.199445
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 25.464427
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.291726
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.096896
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.102175
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.069557
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.061109
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.164578
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.28636
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.086891
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.119861
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.102653
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.075981
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.237759
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.054267
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 558.951387
+
+
+====================================================================================================
+== 04 大文字・ハイフンの名前（pay-forward/0005_Bad-Name.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.837775
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 43.81827
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+not ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 11.21653
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    名前の体裁が違う（4けたの番号＋_＋英小文字・数字・_＋.sql にする）:
+      - pay-forward/0005_Bad-Name.sql
+    + actual - expected
+    
+    + [
+    +   'pay-forward/0005_Bad-Name.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'pay-forward/0005_Bad-Name.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:120:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.292228
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.66045
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 23.983636
+  type: 'test'
+  ...
+# (node:29341) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.283726
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.322796
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.127913
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.097552
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.150291
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.177059
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.135409
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.112704
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.790288
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.448429
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.162826
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 11.263438
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.221166
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.120211
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.115677
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.068977
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.065678
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.173802
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.160416
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.063298
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.092485
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.105514
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.09513
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.23854
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.056982
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 567.475036
+
+
+====================================================================================================
+== 05 拡張子が大文字（pay-forward/0005_upper.SQL）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 2.827416
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 49.616888
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+not ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 2.197438
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    名前の体裁が違う（4けたの番号＋_＋英小文字・数字・_＋.sql にする）:
+      - pay-forward/0005_upper.SQL
+    + actual - expected
+    
+    + [
+    +   'pay-forward/0005_upper.SQL'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'pay-forward/0005_upper.SQL'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:120:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.214308
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.556473
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 20.008001
+  type: 'test'
+  ...
+# (node:29503) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.24251
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 68.897764
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.160673
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.109769
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.185156
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.191149
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.124796
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.109763
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.619549
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.324876
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.157611
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 81.558404
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.237541
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.090997
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.152691
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.076983
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.06432
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.176415
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.156475
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.063994
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.092236
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.103226
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.111637
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.257796
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.05579
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 736.754238
+
+
+====================================================================================================
+== 06 中身がコメントだけ（pay-forward/0005_empty.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.807098
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 26.620862
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.329771
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.268622
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+not ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 1.505121
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    SQL の文が1つも無い移行がある:
+      - pay-forward/0005_empty.sql
+    + actual - expected
+    
+    + [
+    +   'pay-forward/0005_empty.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'pay-forward/0005_empty.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:144:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 1.313531
+  type: 'test'
+  ...
+# (node:29819) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.491627
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.324354
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.181536
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.12281
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.124022
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.176198
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.120061
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.294882
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.612687
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.394265
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.161452
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 33.796881
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.243511
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.085921
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.096829
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.064633
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.12255
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.175335
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.162648
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.082422
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.097956
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.09898
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.075403
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.308962
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.06196
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 691.006259
+
+
+====================================================================================================
+== 07 既定値の無い NOT NULL の列を足す（pay-forward/0005_notnull.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 31.957542
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 5.25893
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.275356
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.20202
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.845167
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+not ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 22.56686
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:147:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    既定値の無い NOT NULL の列を足している（DEFAULT を付ける）:
+      - pay-forward/0005_notnull.sql: ALTER TABLE services ADD COLUMN memo TEXT NOT NULL
+    + actual - expected
+    
+    + [
+    +   'pay-forward/0005_notnull.sql: ALTER TABLE services ADD COLUMN memo TEXT NOT NULL'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'pay-forward/0005_notnull.sql: ALTER TABLE services ADD COLUMN memo TEXT NOT NULL'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:161:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# (node:30012) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.441773
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.345151
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.13549
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 40.442647
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.169526
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.194811
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.131509
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.180509
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.562052
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.374703
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.151486
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 39.024017
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.226459
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.082811
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.094191
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.06775
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.084427
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.169713
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.167244
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.063809
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.091037
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.09366
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.07221
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 26.40405
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.10883
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 783.91632
+
+
+====================================================================================================
+== 08 新しいフォルダーに同じ番号を2本（migrations/other/0001_a.sql と 0001_b.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 2.922963
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+not ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 22.230734
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    同じ番号の移行が2つある:
+      - migrations/other/ の 0001: 0001_a.sql と 0001_b.sql
+    直し方: 後から作ったほうを、そのフォルダーのいちばん大きい番号の次に振り直す（このファイルの冒頭）
+    + actual - expected
+    
+    + [
+    +   'migrations/other/ の 0001: 0001_a.sql と 0001_b.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/other/ の 0001: 0001_a.sql と 0001_b.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:109:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.387844
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.220899
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.645571
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 1.093548
+  type: 'test'
+  ...
+# (node:30202) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 41.893165
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.456978
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.136524
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.102887
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.121943
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.229384
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.125438
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.113317
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.601447
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.332788
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 42.070664
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 2.713882
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.235506
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.080829
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.093326
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.072978
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.09606
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.186261
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.184744
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.071303
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.092163
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.096618
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.081931
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.307669
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.061904
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 796.799243
+
+
+====================================================================================================
+== 09 migrations/ の直下に同じ番号を2本（0001_root_a.sql と 0001_root_b.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.795031
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+not ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 39.567888
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    同じ番号の移行が2つある:
+      - migrations/ の 0001: 0001_root_a.sql と 0001_root_b.sql
+    直し方: 後から作ったほうを、そのフォルダーのいちばん大きい番号の次に振り直す（このファイルの冒頭）
+    + actual - expected
+    
+    + [
+    +   'migrations/ の 0001: 0001_root_a.sql と 0001_root_b.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/ の 0001: 0001_root_a.sql と 0001_root_b.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:109:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.325395
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.211356
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 18.450627
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 10.344218
+  type: 'test'
+  ...
+# (node:30445) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.260883
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.36008
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.133582
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.102601
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.115799
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.334074
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.157797
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.204399
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 14.987777
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 6.9246
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 4.464285
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 12.623746
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.229296
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.086319
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.103377
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.068691
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.058685
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.201349
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.177413
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.07225
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.093318
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.103049
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.076119
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.292347
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.063657
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 692.416733
+
+
+====================================================================================================
+== 10 migrations/ の直下に、先頭が 0003 の .sql を1本（0003_root.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 17.683327
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 30.551402
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.355529
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+not ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 1.419606
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    番号が飛んでいる:
+      - migrations/ の先頭が 0003（0000 か 0001 から始める）
+    + actual - expected
+    
+    + [
+    +   'migrations/ の先頭が 0003（0000 か 0001 から始める）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/ の先頭が 0003（0000 か 0001 から始める）'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:134:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.590642
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 31.311599
+  type: 'test'
+  ...
+# (node:30838) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 29.280426
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.517213
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.19978
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.11419
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.125349
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.195717
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.126288
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.118527
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.600395
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.338123
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.445271
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 16.652886
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.410716
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.108501
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.109449
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.101394
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.081421
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.19744
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.325276
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.088071
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.09997
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.102464
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.078335
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.249872
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.060463
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 935.902241
+
+
+====================================================================================================
+== 11 途中の1本を消す（pay-forward/0002_seed_assumptions.sql）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+not ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 1.392583
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: '/home/user/wt/tusg-site-guard/migrations の下の .sql が 3 本しか無い（4 本以上あるはず）。消したか、読み先を間違えている'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:86:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 15.195869
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.347488
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+not ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.94405
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    番号が飛んでいる:
+      - migrations/pay-forward/ に 0002 が無い
+    + actual - expected
+    
+    + [
+    +   'migrations/pay-forward/ に 0002 が無い'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/pay-forward/ に 0002 が無い'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:134:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.625777
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 1.016513
+  type: 'test'
+  ...
+# (node:31051) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.355196
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.495634
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.195875
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.116578
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.132307
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.190544
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.124004
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.138238
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 20.774083
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.498393
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.17173
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 21.284264
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.288941
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.085012
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.099539
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.065954
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.063074
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.251535
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.184018
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.075437
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.095327
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.099992
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.078807
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.624706
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.11223
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 29
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 916.840659
+
+
+====================================================================================================
+== 12 最後の1本を消す（pay-forward/0004_inquiries.sql。番号は飛ばないが本数が減る）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+not ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 6.234396
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: '/home/user/wt/tusg-site-guard/migrations の下の .sql が 3 本しか無い（4 本以上あるはず）。消したか、読み先を間違えている'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:86:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 1.135179
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.450894
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.241107
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.52578
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 0.98518
+  type: 'test'
+  ...
+# (node:31274) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 18.855783
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.395444
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.140253
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.136868
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.151273
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.175098
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.132225
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 39.948065
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.826454
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.567555
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.186179
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 28.819076
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.278747
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.13648
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.123742
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.075274
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.06636
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.178994
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.178704
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.069974
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.097203
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.149375
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.085364
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.245411
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.059653
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 807.722837
+
+
+====================================================================================================
+== 13 読み先が無い（migrations/ を別の名前にする）
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+not ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 52.857825
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: '/home/user/wt/tusg-site-guard/migrations の下の .sql が 0 本しか無い（4 本以上あるはず）。消したか、読み先を間違えている'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:86:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 1.118451
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 20.41797
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.394591
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.30813
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 0.261585
+  type: 'test'
+  ...
+# (node:31437) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 21.636592
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.354146
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.168852
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.138144
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.129071
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.172275
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.120067
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.111719
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 27.392915
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.390399
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.388431
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 0.426485
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.224046
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.246277
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 7.424747
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.188817
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.073786
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.215644
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.233718
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.094179
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.101117
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.111265
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.085629
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 11.920363
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.178086
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 923.380532
+
+
+====================================================================================================
+== 許可リストにその組を入れ、その2本がある
+== exit 0
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.955624
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 23.278619
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.381575
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.27064
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.755974
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 21.616847
+  type: 'test'
+  ...
+# (node:31637) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 37.837592
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.516889
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.170966
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.113989
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.134455
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.342004
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.147955
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.12531
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.652417
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.345082
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.179953
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 20.787187
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 4.29625
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.205785
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.229251
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.128769
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.086263
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.241437
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.178161
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.073924
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.100591
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.100108
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.132903
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.294486
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.062162
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 929.381233
+
+
+====================================================================================================
+== 許可リストの組に、同じ番号の3本目を足す
+== exit 1
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.843269
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+not ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 47.173676
+  type: 'test'
+  location: '/home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    同じ番号の移行が2つある:
+      - migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql と 0004_third.sql
+    直し方: 後から作ったほうを、そのフォルダーのいちばん大きい番号の次に振り直す（このファイルの冒頭）
+    + actual - expected
+    
+    + [
+    +   'migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql と 0004_third.sql'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql と 0004_third.sql'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/wt/tusg-site-guard/tests/migrations-numbering.test.mjs:109:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.389509
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.20236
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.649034
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 0.99479
+  type: 'test'
+  ...
+# (node:31834) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 1.248093
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.36503
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.123536
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.095924
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.115433
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.340874
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.132955
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.119145
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 41.3886
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 0.408294
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.154911
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 32.800629
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.250247
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.087817
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.1415
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.086028
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.065307
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.169199
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.157265
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.065194
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.090111
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.181991
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.133799
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 32.690048
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.18601
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 811.588447
+
+
+====================================================================================================
+== 全部戻したあと
+== exit 0
+====================================================================================================
+
+> tusg-site@1.0.0 test
+> node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs
+
+== classify ==
+  ✓ workflow_automation for reduce_paper_excel
+  ✓ requirements_discovery for unknown
+  ✓ multi_tenant escalation on 2〜5拠点 + 本部
+  ✓ custom_saas downgrades to requirements_discovery when no external users and no payment
+  ✓ industryNote returns null for unknown industry
+  ✓ industryNote returns text for 医療・介護
+== isAllowed* ==
+  ✓ primary reduce_paper_excel is allowed
+  ✓ primary xyz is not allowed
+  ✓ industry 飲食 is allowed for common
+  ✓ industry NONEXISTENT is not allowed
+  ✓ unknown question id returns false
+== validators ==
+  ✓ email a@b.co ok
+  ✓ email long name ok
+  ✓ email empty NG
+  ✓ email no at NG
+  ✓ email length overflow NG
+  ✓ url http ok
+  ✓ url https ok
+  ✓ url empty ok (optional)
+  ✓ url javascript: NG
+  ✓ phone empty ok
+  ✓ phone 06-6123-4567 ok
+  ✓ phone abcdefg NG
+== sanitizeFreeText ==
+  ✓ strips HTML tags
+  ✓ strips malformed tags
+  ✓ keeps newlines
+  ✓ strips NUL
+  ✓ truncates to maxLength
+  ✓ empty for non-string
+== references ==
+  ✓ ref format TUSG-YYYYMMDD-XXXXXXXX
+  ✓ idempotency-key is 32 hex chars
+
+== 31 passed, 0 failed ==
+TAP version 13
+# Subtest: 移行が 4 本以上ある（読めていることの確認）
+ok 1 - 移行が 4 本以上ある（読めていることの確認）
+  ---
+  duration_ms: 0.960871
+  type: 'test'
+  ...
+# Subtest: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+ok 2 - 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  ---
+  duration_ms: 0.871319
+  type: 'test'
+  ...
+# Subtest: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+ok 3 - 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  ---
+  duration_ms: 0.475841
+  type: 'test'
+  ...
+# Subtest: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+ok 4 - 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  ---
+  duration_ms: 0.225009
+  type: 'test'
+  ...
+# Subtest: 中身が空の移行が無い
+ok 5 - 中身が空の移行が無い
+  ---
+  duration_ms: 0.534772
+  type: 'test'
+  ...
+# Subtest: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+ok 6 - 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  ---
+  duration_ms: 23.489045
+  type: 'test'
+  ...
+# (node:31966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/wt/tusg-site-guard/public/js/subsidy-calculator/calc.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/wt/tusg-site-guard/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+ok 7 - [01] 通常枠・税抜 HP45万+広報9万: grant=36万, 税抜負担18万, 税込先払59.4万, 税込差額23.4万
+  ---
+  duration_ms: 45.843278
+  type: 'test'
+  ...
+# Subtest: [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+ok 8 - [02] 手元現金18万・借入0: 不足41.4万、資金未確保表示
+  ---
+  duration_ms: 0.417552
+  type: 'test'
+  ...
+# Subtest: [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+ok 9 - [03] 借入41.4万が入金済: 不足0、満額交付後の借入残5.4万
+  ---
+  duration_ms: 0.145328
+  type: 'test'
+  ...
+# Subtest: [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+ok 10 - [04] 借入41.4万が審査中: 不足41.4万 (入金済とみなさない)
+  ---
+  duration_ms: 0.10878
+  type: 'test'
+  ...
+# Subtest: [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+ok 11 - [05] 補助金0円: 借入41.4万の残高は減らず、18万円の最終負担にはならない
+  ---
+  duration_ms: 0.165968
+  type: 'test'
+  ...
+# Subtest: [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+ok 12 - [06] 54万を税込総額として入力: 54万を税抜扱いにしない
+  ---
+  duration_ms: 0.195294
+  type: 'test'
+  ...
+# Subtest: [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+ok 13 - [07] HPのみ54万: 単独申請不可の警告 + webGrant 上限30万
+  ---
+  duration_ms: 0.123356
+  type: 'test'
+  ...
+# Subtest: [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+ok 14 - [08] HP90万+広報0円: 単独申請不可、費目/総上限が反映
+  ---
+  duration_ms: 0.120211
+  type: 'test'
+  ...
+# Subtest: [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+ok 15 - [09] 目標自己負担が大きくても費目上限を守り、単純×3の過大試算をしない
+  ---
+  duration_ms: 0.621555
+  type: 'test'
+  ...
+# Subtest: [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+ok 16 - [10] バリデーション: 0・負数・NaN・小数・巨大値を正規化
+  ---
+  duration_ms: 44.522376
+  type: 'test'
+  ...
+# Subtest: [11] 月額保守・融資利息は補助金額に算入しない
+ok 17 - [11] 月額保守・融資利息は補助金額に算入しない
+  ---
+  duration_ms: 0.311937
+  type: 'test'
+  ...
+# Subtest: [12] 試算結果には制度バージョンと注記が参照できる
+ok 18 - [12] 試算結果には制度バージョンと注記が参照できる
+  ---
+  duration_ms: 16.162301
+  type: 'test'
+  ...
+# Subtest: [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+ok 19 - [13] 表示ラベル分離: 「希望自己負担上限」「交付後の見込自己負担」「無交付時の最大想定負担」「当初の必要資金」が別概念
+  ---
+  duration_ms: 0.275138
+  type: 'test'
+  ...
+# Subtest: [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+ok 20 - [14] 税抜54万・補助36万・税込59.4万で、見込税込負担23.4万、ゼロ交付59.4万を示す
+  ---
+  duration_ms: 0.159555
+  type: 'test'
+  ...
+# Subtest: [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+ok 21 - [15] 借入金を入力しても最終経済負担が自動減少しない (返済元金の二重計上禁止)
+  ---
+  duration_ms: 0.108536
+  type: 'test'
+  ...
+# Subtest: [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+ok 22 - [16] 月額保守を追加しても補助対象経費は増えず、想定総負担のレンジに反映
+  ---
+  duration_ms: 0.06896
+  type: 'test'
+  ...
+# Subtest: [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+ok 23 - [17] 利息・追加工事未確定の場合「最大想定額」として注記対象になる (フラグが立つ)
+  ---
+  duration_ms: 0.064471
+  type: 'test'
+  ...
+# Subtest: [18] ホームページ+広報のみで総上限250万の試算が出ない
+ok 24 - [18] ホームページ+広報のみで総上限250万の試算が出ない
+  ---
+  duration_ms: 0.199048
+  type: 'test'
+  ...
+# Subtest: [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+ok 25 - [19] 税込希望自己負担18万と税抜18万で試算結果が異なる
+  ---
+  duration_ms: 0.168581
+  type: 'test'
+  ...
+# Subtest: [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+ok 26 - [20] 補助金ゼロのシナリオでも zeroGrantMax が独立表示される (安全判断の材料)
+  ---
+  duration_ms: 0.069166
+  type: 'test'
+  ...
+# Subtest: [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+ok 27 - [reverse-A] 税抜18万、HP:広報=5:1で、eligibleTotal=540,000 に収束
+  ---
+  duration_ms: 0.142806
+  type: 'test'
+  ...
+# Subtest: [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+ok 28 - [reverse-B] 税込差額23.4万、HP:広報=5:1で、eligibleTotal≈540,000 に収束
+  ---
+  duration_ms: 0.117818
+  type: 'test'
+  ...
+# Subtest: [reverse-C] 比率未入力なら feasible=false
+ok 29 - [reverse-C] 比率未入力なら feasible=false
+  ---
+  duration_ms: 0.080204
+  type: 'test'
+  ...
+# Subtest: [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+ok 30 - [max-grant-C] HP:広報=5:1 の構成で補助上限 (60万) 到達の最小 eligibleTotal
+  ---
+  duration_ms: 0.257436
+  type: 'test'
+  ...
+# Subtest: [tax] taxInclusive は 10% で切捨
+ok 31 - [tax] taxInclusive は 10% で切捨
+  ---
+  duration_ms: 0.070184
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 849.837368
+
