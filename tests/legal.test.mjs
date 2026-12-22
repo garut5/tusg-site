@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { build } from '../scripts/build-legal.mjs';
+import { build, sha256 } from '../scripts/build-legal.mjs';
 import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS, REVISED_ON } from '../functions/_legal.js';
 
 /**
@@ -43,6 +43,16 @@ test('版の定数・本文の指紋・版ごとの固定のページがそろ�
   assert.deepEqual(fixed, Object.keys(PRIVACY_VERSIONS).sort(), '_legal.js に無い版のページがある');
   const [y, m, d] = REVISED_ON.split('-').map(Number);
   assert.ok(textOf(read('public/privacy.html')).includes(`改定日：${y}年${m}月${d}日`));
+});
+
+test('公開した版は、固定のページの本文が全部、指紋どおり（次の改定の後も、古い版の書き換えを見つける）', () => {
+  for (const [v, h] of Object.entries(PRIVACY_VERSIONS)) {
+    const m = /<main id="main" tabindex="-1">\n([\s\S]*)<\/main>/.exec(read(`public/policies/privacy-${v}.html`));
+    assert.ok(m, `${v} の版に本文が無い`);
+    // 過去の版の上に足した断りは、当時の本文ではないので除く
+    const body = m[1].replace(/^<section class="section legal-past">.*<\/section>\n/, '');
+    assert.equal(sha256(body), h, `版 ${v} の固定のページが書き換わっている。元に戻し、変えるなら新しい版にする`);
+  }
 });
 
 test('置き字・書きかけの印が残っていない', () => {
@@ -186,11 +196,20 @@ test('同意の文が、画面と _legal.js で同じ', () => {
   assert.ok(read('public/hearing.html').includes(`data-policy-version="${PRIVACY_VERSION}"`));
 });
 
+test('IPアドレスを記録するフォームの下に、その説明がある（診断は legal-screens.test.mjs）', () => {
+  for (const f of ['public/contact.html', 'public/pay-forward/request-quote.html']) {
+    const form = /<form\b[\s\S]*?<\/form>/.exec(read(f))[0];
+    assert.match(textOf(form), /IPアドレスとブラウザの情報も記録します/, f);
+  }
+});
+
 test('ポリシーと食い違う言い方が、ページに戻っていない', () => {
   const NG = ['売り込みなし', '営業なし', '対応のみに使用', 'ご連絡のみに利用', '第三者には提供しません', '目的外利用は行いません',
-    '1か月前解約可', '全返却', '同意したものとみな', '3か月後に成果'];
+    '1か月前解約可', '全返却', '同意したものとみな', '3か月後に成果',
+    // ホームページの契約（3年・月額は契約書・公開後は月2回までの軽微な修正）と食い違う言い方
+    '解約もいつでも', 'いつでも解約できます。', 'いつでも変更・解約', '契約後も、最低料金以上', '改善サイクルを回します', '改善余地を診断', '<td>公開後の改善</td>'];
   const bad = [];
-  for (const f of [...HTML, ...walk('public', /\.(js|txt)$/)]) {
+  for (const f of [...HTML, ...walk('public', /\.(js|txt)$/), ...walk('functions', /\.js$/)]) {
     const s = read(f).replace(/\s/g, '');
     for (const w of NG) if (s.includes(w)) bad.push(`${f}: ${w}`);
   }

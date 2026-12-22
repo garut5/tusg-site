@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { onRequestPost as contact } from '../functions/api/contact.js';
 import { onRequestPost as consult } from '../functions/api/consultations.js';
@@ -8,25 +6,10 @@ import { onRequestPost as inquiry } from '../functions/api/pay-forward/inquiry.j
 import { onRequestPost as checkout } from '../functions/api/pay-forward/checkout.js';
 import { onRequestGet as services } from '../functions/api/pay-forward/services.js';
 import { onRequestGet as quote } from '../functions/api/pay-forward/quote.js';
+import { d1 } from './helpers/d1.mjs';
 import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS } from '../functions/_legal.js';
 
 /** 同意の記録と、動作確認用の商品を外に出さないことを、ハンドラーを実際に動かして確かめる */
-
-const MIG = new URL('../migrations/pay-forward/', import.meta.url);
-function d1({ consents = true } = {}) {
-  const db = new DatabaseSync(':memory:');
-  for (const f of readdirSync(MIG).sort()) {
-    if (!consents && f.includes('consents')) continue;
-    db.exec(readFileSync(new URL(f, MIG), 'utf8'));
-  }
-  const stmt = (sql, args = []) => ({
-    bind: (...a) => stmt(sql, a),
-    all: async () => ({ results: db.prepare(sql).all(...args) }),
-    first: async () => db.prepare(sql).get(...args) ?? null,
-    run: async () => (db.prepare(sql).run(...args), { success: true }),
-  });
-  return { raw: db, prepare: (sql) => stmt(sql) };
-}
 
 let sent = [];
 let ip = 0;
@@ -77,6 +60,17 @@ test('お問い合わせ：同意があれば、版・文・日時が1行残り�
   const mail = JSON.parse(sent[0].body);
   assert.match(mail.text, new RegExp(`同意：あり（プライバシーポリシー ${PRIVACY_VERSION} の版・\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d・記録 ${c.id}）`));
   assert.ok(mail.html.includes(c.id));
+});
+
+test('IP・ブラウザの情報・会社名が無い送信でも、同意が1行残る', async () => {
+  const { env, db } = setup();
+  const { companyName, ...rest } = C;
+  const r = await contact({ request: new Request('https://tusg.co.jp/api/contact', { method: 'POST', body: new URLSearchParams(rest) }), env });
+  assert.equal(r.status, 303);
+  const [c, ...more] = rows(db);
+  assert.equal(more.length, 0);
+  assert.deepEqual([c.ip, c.user_agent, c.company, c.subject_ref], [null, null, null, null]);
+  assert.ok(JSON.parse(sent[0].body).text.includes(c.id));
 });
 
 test('お問い合わせ：同意が無い・画面の版が古いときは 422 で、送らない・残さない', async () => {
