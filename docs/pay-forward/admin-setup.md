@@ -42,7 +42,12 @@ database_id = "<ここに貼る>"
 npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0001_init.sql
 npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0002_seed_assumptions.sql
 npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0003_seed_services.sql
+npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0004_inquiries.sql
+npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0005_consents.sql
+npx wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0006_site_inquiries.sql
 ```
+
+移行が増えたら、番号の順に同じ形で1本ずつ流す（コードを出す前に流す）。ここの一覧に足し忘れると `npm test` が落ちる。
 
 ---
 

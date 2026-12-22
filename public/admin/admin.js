@@ -107,6 +107,9 @@
 wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0001_init.sql
 wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0002_seed_assumptions.sql
 wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0003_seed_services.sql
+wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0004_inquiries.sql
+wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0005_consents.sql
+wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0006_site_inquiries.sql
 
 # 再 deploy
 npx wrangler pages deploy public --project-name=tusg-site --branch=main</pre>
