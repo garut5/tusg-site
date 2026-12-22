@@ -143,7 +143,7 @@ jobs:
             python3 scripts/posted.py record --channel carousel --item out/post/post.json
             git add posted.json
             if git diff --cached --quiet; then echo "記録する変更なし"; exit 0; fi
-            git -c user.name="tusg-autopost-bot" -c user.email="info@tusg.site" \
+            git -c user.name="tusg-autopost-bot" -c user.email="info@tusg.co.jp" \
                 commit -q -m "chore(autopost): カルーセル $(jq -r .slug out/post/post.json) を投稿済みとして記録"
             if git push -q origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
             echo "push 失敗、$((2 ** i))秒後に再試行 ($i/4)"
