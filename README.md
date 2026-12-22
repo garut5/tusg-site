@@ -35,7 +35,12 @@ functions/
 - Cloudflare Pages (静的ホスティング)
 - Cloudflare Pages Functions (お問い合わせフォームのバックエンド)
 - Resend (フォーム→メール送信。送信元: `no-reply@mail.tusg.site`)
-- Cloudflare Email Routing (受信: `info@tusg.site` → 担当メール)
+- Cloudflare Email Routing (受信: `info@tusg.co.jp` → 担当メール)
+  - 🔴 **`tusg.site` では受け取れない。** このドメインには MX が無い（2026-12-22 に確認。
+    あるのは Amazon SES の戻り先用 `send.mail.tusg.site` だけ）。ここには長らく
+    「受信: `info@tusg.site`」と書いてあったが、**設定されたことが無かった。**
+    そのせいで法人ナビが載せていた連絡先に外部から送れず、配信エラーになっていた
+    （`garut5/houjinnavi` の `docs/2026-12-22_公開していた連絡先が受け取れなかった.md`）
 
 ## ポジショニング
 
@@ -103,7 +108,7 @@ GitHub `main` への push と連動した自動デプロイは、Cloudflare Page
 
 | 変数 | 値 |
 |---|---|
-| `CONTACT_TO_EMAIL` | `info@tusg.site` |
+| `CONTACT_TO_EMAIL` | `info@tusg.co.jp` |
 | `CONTACT_FROM_EMAIL` | `no-reply@mail.tusg.site` |
 | `CONTACT_FROM_NAME` | `TUSGコーポレートサイト` |
 | `CONTACT_REDIRECT` | `/thanks.html` |
