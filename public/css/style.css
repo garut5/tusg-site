@@ -1828,3 +1828,18 @@ body.ready.in-hero .sticky-cta { transform: translateY(120%); }
   .btn::after { display: none !important; }
   .services-list a:hover { padding-left: 4px !important; }
 }
+
+/* 規約・ポリシーのページ（scripts/build-legal.mjs が作る） */
+.legal-doc { max-width: 920px; }
+.legal-doc h2 { font-size: 20px; margin-top: 40px; }
+.legal-doc h3 { font-size: 17px; margin-top: 28px; }
+.legal-doc > :first-child { margin-top: 0; }
+.legal-doc h2[id] { scroll-margin-top: 96px; }
+.legal-doc ul { padding-left: 1.4em; margin: 0 0 1.2em; }
+.legal-doc li { margin-bottom: 6px; overflow-wrap: anywhere; }
+.legal-doc__table { overflow-x: auto; margin: 0 0 1.4em; }
+.legal-doc table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 1.7; }
+.legal-doc th, .legal-doc td { border: 1px solid var(--line-strong); padding: 8px 10px; text-align: left; vertical-align: top; }
+.legal-doc thead th { background: #f7f8fa; white-space: nowrap; }
+.legal-doc tbody th { font-weight: 600; min-width: 8em; }
+.legal-past { padding: 24px 0 0; }

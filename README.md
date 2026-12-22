@@ -119,6 +119,12 @@ Cloudflare のシークレット(`wrangler pages secret put` または Dashboard
 |---|---|
 | `RESEND_API_KEY` | Resend API キー |
 
+## 規約・ポリシーのページ
+
+- 文は `legal/*.md`、版と日付は `functions/_legal.js`（`REVISED_ON`）。`npm run legal:build` で `public/` のページを作る。`public/` を手で直さない（テストが落ちる）
+- 公開した版は `/policies/privacy-<日付>` に残し、消さない・書き換えない
+- フォームの同意は D1 の `consents` に残る（`migrations/pay-forward/0005_consents.sql`）。**移行を本番に当ててからデプロイする**
+
 ## 取引方針
 
 本サイトに掲載している取引方針(契約書・請求書・業務報告書・銀行振込に基づく取引、補助金不正・

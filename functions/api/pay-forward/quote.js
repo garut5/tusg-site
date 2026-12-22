@@ -13,7 +13,7 @@
 // ただし公開準備が完了し middleware が外れた時は、トークンそのものが
 // アクセス制御の役割を果たす (256bit 相当のランダムトークン)。
 
-import { json, isPayForwardEnabled, unavailable } from "./_shared.js";
+import { json, isPayForwardEnabled, isTestSlug, unavailable } from "./_shared.js";
 
 function trim(v, max = 128) {
   if (v == null) return "";
@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }) {
     .bind(id)
     .first();
 
-  if (!row) return json({ ok: false, message: "quote not found" }, 404);
+  if (!row || isTestSlug(row.service_slug)) return json({ ok: false, message: "quote not found" }, 404);
   if (row.access_token !== token) {
     return json({ ok: false, message: "invalid token" }, 403);
   }

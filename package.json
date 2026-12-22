@@ -8,7 +8,8 @@
     "deploy": "wrangler pages deploy public --project-name=tusg-site",
     "deploy:preview": "wrangler pages deploy public --project-name=tusg-site --branch=preview",
     "tail": "wrangler pages deployment tail --project-name=tusg-site",
-    "test": "node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs"
+    "legal:build": "node scripts/build-legal.mjs",
+    "test": "node tests/consultation.test.mjs && node --test tests/subsidy-calculator.test.mjs tests/migrations-numbering.test.mjs tests/legal.test.mjs tests/legal-forms.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^3.90.0"
