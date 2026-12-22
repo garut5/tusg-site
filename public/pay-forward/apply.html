@@ -32,12 +32,17 @@
 <main class="pf-apply">
   <a href="/pay-forward.html" class="pf-apply__back">← サービス一覧に戻る</a>
   <h1>お申込み</h1>
-  <p class="lead">月額料金はあなたが決めます。最低料金は原価と工数に基づいた金額で、下回ることはできません。</p>
+  <p class="lead" id="apply-lead">月額料金はあなたが決めます。最低料金は原価と工数に基づいた金額で、下回ることはできません。</p>
 
   <div id="quote-banner" class="quote-mode" style="display:none;">
     <strong>個別見積モード</strong><br>
     管理者から発行された見積リンクでアクセスしています。
     最低料金・推奨料金はこの見積に基づいて適用されます。
+  </div>
+
+  <div id="no-services" style="display:none;">
+    <p>現在、この画面からお申込みいただけるサービスはありません。</p>
+    <p><a href="/contact">お問い合わせ</a>のページからご相談ください。</p>
   </div>
 
   <form id="apply-form" autocomplete="on">
@@ -75,16 +80,12 @@
     <button type="submit" class="submit" id="submit-btn">Stripe で決済ページに進む</button>
   </form>
 
-  <p class="policy">
-    お申込みにより、
-    <a href="/pay-forward/terms.html" target="_blank">利用規約</a>・
-    <a href="/pay-forward/refund.html" target="_blank">キャンセル/返金ポリシー</a>・
-    <a href="/compliance.html#privacy" target="_blank">プライバシーポリシー</a>
-    に同意したものとみなします。
-    決済は Stripe を通じて行われ、カード情報は TUSG に保存されません。
+  <p class="policy" id="apply-policy">
+    個人情報の取扱いは、<a href="/privacy" target="_blank">プライバシーポリシー</a>をご覧ください。
+    決済は Stripe を通じて行います。カードの番号は Stripe の画面に入力していただき、当社は受け取りません。
   </p>
 </main>
 
-<script src="/js/pay-forward/apply.js?v=2" defer></script>
+<script src="/js/pay-forward/apply.js?v=3" defer></script>
 </body>
 </html>

@@ -13,6 +13,8 @@
 //   CONTACT_FROM_NAME  送信元表示名
 //   CONTACT_REDIRECT   送信成功時の遷移先 (デフォルト: /thanks.html)
 
+import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+
 // ---- 定数 (consultations.js と同じポリシー) ----
 const ALLOWED_ORIGINS = new Set([
   "https://tusg.co.jp",
@@ -115,7 +117,7 @@ function validate(fields) {
   return errors;
 }
 
-function buildMailBodies(fields) {
+function buildMailBodies(fields, consent) {
   const inquiryText = INQUIRY_LABELS[fields.inquiryType] || "未選択";
 
   const rows = [
@@ -125,6 +127,7 @@ function buildMailBodies(fields) {
     ["氏名", sanitizeSingleLine(fields.name || "", 60)],
     ["メール", sanitizeSingleLine(fields.email || "", 254)],
     ["電話番号", sanitizeSingleLine(fields.phone || "", 20)],
+    ["同意", `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`],
   ];
   const msg = sanitizeText(fields.message || "", 2000);
 
@@ -239,7 +242,22 @@ export async function onRequestPost({ request, env }) {
     return new Response("入力内容に不備があります。再度ご確認ください。", { status: 422 });
   }
 
-  const { text, html, mailSubject } = buildMailBodies(fields);
+  // プライバシーポリシー（外国の事業者への提供を含む）への同意
+  if (!fields.consent || fields.consent === "false") {
+    return new Response("プライバシーポリシーへの同意が必要です。前の画面に戻り、同意の欄にチェックを入れてお送りください。", { status: 422 });
+  }
+  if (fields.policy_version !== PRIVACY_VERSION) {
+    return new Response(STALE_CONSENT_MESSAGE, { status: 422 });
+  }
+  const consent = { version: PRIVACY_VERSION, at: Date.now() };
+  consent.id = await recordConsent(env.TUSG_DB, request, {
+    kind: "contact",
+    email: fields.email.trim(),
+    company: sanitizeSingleLine(fields.companyName || "", 100),
+    now: consent.at,
+  });
+
+  const { text, html, mailSubject } = buildMailBodies(fields, consent);
   const replyTo = isValidEmail(fields.email) ? fields.email : null;
 
   try {

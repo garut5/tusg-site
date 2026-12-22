@@ -75,8 +75,14 @@ export function checkOrigin(request) {
   return ALLOWED_ORIGINS.has(origin);
 }
 
+// 動作確認用の商品（slug が test- で始まるもの）は、公開の一覧にも、見積の依頼にも、申込みにも出さない
+export function isTestSlug(slug) {
+  return /^test-/i.test(String(slug ?? "").trim());
+}
+
 // サービスを slug で取得
 export async function fetchService(db, slug) {
+  if (isTestSlug(slug)) return null;
   const r = await db
     .prepare("SELECT * FROM services WHERE slug = ? AND is_published = 1 LIMIT 1")
     .bind(slug)

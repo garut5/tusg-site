@@ -1,0 +1,85 @@
+// 規約類の版と、フォームの同意の文・同意の記録。版と日付はここだけで決める。
+//
+// 出す日を変えるとき：REVISED_ON を直し、`npm run legal:build` を流す（ページ・版の固定ページ・
+// フォームの版・sitemap が作り直される）。公開した後に文を変えるときも同じで、必ず新しい日にする
+// （公開した版の固定ページと sha256 は書き換えない。古い版は PRIVACY_VERSIONS に残す）。
+
+/** プライバシーポリシーと取引方針の改定日（日本時間） */
+export const REVISED_ON = "2026-12-23";
+
+/**
+ * 2026年12月の改定の日（改定のお知らせと、過去の版の「いつまで掲載したか」に使う）。
+ * 次の改定のときは、ここを公開した日の文字に固定してから REVISED_ON を進める。
+ */
+export const REVISION_2026_12 = REVISED_ON;
+
+/** いまの版。同意の記録に残す */
+export const PRIVACY_VERSION = REVISED_ON;
+
+/**
+ * 公開した版と、その本文の指紋（ページの <main> の中身の SHA-256。過去の版は、上に足した断りを除く）。
+ * 本文を変えて指紋を直し忘れると、`npm run legal:build` とテストが落ちる。
+ */
+export const PRIVACY_VERSIONS = {
+  "2026-06-30": "45abf847f08b1b363657105a8c2b40fd23f337d894d6564d587326cc36ab5081",
+  "2026-12-23": "59076339b377e8b5f4c42204479b72df5549268228158358f4e3eebdda99db08",
+};
+
+const FOREIGN =
+  "プライバシーポリシーを読み、第3項に記載したアメリカ合衆国の事業者（Resend・Google）への提供を含めて同意します";
+
+/** 画面に出す同意の文。画面と同じ文字であることをテストで見ている（同意の記録にもこの文を残す） */
+export const CONSENT_TEXTS = {
+  contact: `${FOREIGN}（必須）`,
+  consultation: `必須：${FOREIGN}。`,
+  marketing:
+    "任意：合同会社TUSGのサービスと取り組みのご案内をメールで受け取ります。いつでも停止できます。",
+};
+
+/** 画面が古い版のまま送られてきたとき（開いたままのタブなど）に返す文 */
+export const STALE_CONSENT_MESSAGE =
+  "プライバシーポリシーが改定されました。お手数ですが、ページを読み込み直し、内容をご確認のうえ、もう一度お送りください。";
+
+/** 本部のメールに載せる日時（日本時間） */
+export function formatJst(ms) {
+  return new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
+}
+
+/**
+ * 同意を1行残し、その行の id を返す。残せなかったら null（送信は止めない。ログに出す）。
+ * 更新・削除の処理は作らない。
+ *
+ * @param {D1Database|undefined} db
+ * @param {Request} request
+ * @param {{kind: "contact"|"consultation"|"marketing", email: string, company?: string,
+ *          subjectRef?: string, now?: number}} c
+ */
+export async function recordConsent(db, request, c) {
+  const id = crypto.randomUUID();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO consents
+           (id, kind, doc, version, body_sha256, screen_text, email, company, subject_ref, ip, user_agent, created_at)
+         VALUES (?, ?, 'privacy', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        id,
+        c.kind,
+        PRIVACY_VERSION,
+        PRIVACY_VERSIONS[PRIVACY_VERSION],
+        CONSENT_TEXTS[c.kind],
+        c.email,
+        c.company || null,
+        c.subjectRef || null,
+        request.headers.get("cf-connecting-ip") || null,
+        (request.headers.get("user-agent") || "").slice(0, 500) || null,
+        c.now ?? Date.now()
+      )
+      .run();
+    return id;
+  } catch (e) {
+    console.error(`consent: record failed (${c.kind}):`, e?.message || e);
+    return null;
+  }
+}

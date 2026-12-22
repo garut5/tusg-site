@@ -53,7 +53,7 @@ functions/
 - マーケティング支援、業務改善コンサルティング、証憑管理・業務報告支援
 
 サイトは「単なる営業代行 LP」ではなく、**法人取引に耐えるコーポレートサイト**として、
-透明性のある取引方針(契約書／請求書／業務報告書／銀行振込)を明示しています。
+取引方針（`/compliance`）を明示しています。
 
 ## 改修履歴(2026/06/30 全面刷新)
 
@@ -119,8 +119,12 @@ Cloudflare のシークレット(`wrangler pages secret put` または Dashboard
 |---|---|
 | `RESEND_API_KEY` | Resend API キー |
 
+## 規約・ポリシーのページ
+
+- 文は `legal/*.md`、版と日付は `functions/_legal.js`（`REVISED_ON`）。`npm run legal:build` で `public/` のページを作る。`public/` を手で直さない（テストが落ちる）
+- 公開した版は `/policies/privacy-<日付>` に残し、消さない・書き換えない（全部の版の本文を `PRIVACY_VERSIONS` の指紋と照らしている）
+- フォームの同意は D1 の `consents` に残る（`migrations/pay-forward/0005_consents.sql`）。🔴 **移行を本番に当ててから main に入れる**（`.github/workflows/deploy.yml` は main への push で本番へ出す。先に出ると、送信は止まらないが同意が残らない）
+
 ## 取引方針
 
-本サイトに掲載している取引方針(契約書・請求書・業務報告書・銀行振込に基づく取引、補助金不正・
-キャッシュバック・実質無料化の禁止 等)は、運用ルールとして実際に遵守してください。
-[詳細はこちら](https://tusg.site/compliance.html)
+取引方針は https://tusg.co.jp/compliance（文は `legal/compliance.md`）。

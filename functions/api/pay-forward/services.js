@@ -17,7 +17,7 @@
 //
 // 未有効化時 (D1 や Stripe が未設定) は 503 を返す。
 
-import { json, unavailable, isPayForwardEnabled, fetchCurrentPricingRule } from "./_shared.js";
+import { json, unavailable, isPayForwardEnabled, fetchCurrentPricingRule, isTestSlug } from "./_shared.js";
 
 export async function onRequestGet({ env }) {
   if (!isPayForwardEnabled(env)) return unavailable();
@@ -35,6 +35,7 @@ export async function onRequestGet({ env }) {
 
   const services = [];
   for (const r of rows.results || []) {
+    if (isTestSlug(r.slug)) continue;
     const rule = await fetchCurrentPricingRule(db, r.id);
     services.push({
       slug: r.slug,

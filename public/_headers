@@ -20,6 +20,12 @@
 /pay-forward/*
   Cache-Control: no-cache, no-store, must-revalidate
 
+# 規約類（/policies と版ごとのページ）も毎回確かめに来させる
+/policies
+  Cache-Control: no-cache, no-store, must-revalidate
+/policies/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
 # 静的アセットは1日キャッシュ (デバッグ容易性を優先)
 /css/*
   Cache-Control: public, max-age=86400, must-revalidate
