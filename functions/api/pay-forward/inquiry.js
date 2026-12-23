@@ -9,7 +9,7 @@
 //
 // Basic 認証対象外 (公開 POST として middleware で bypass)
 
-import { json, unavailable, isPayForwardEnabled, checkOrigin, fetchService } from "./_shared.js";
+import { json, unavailable, isPayForwardEnabled, checkOrigin, fetchService, isTestSlug } from "./_shared.js";
 
 const BUDGET_FEELS = new Set(["unknown", "under_5000", "5000_15000", "15000_30000", "over_30000"]);
 
@@ -51,6 +51,8 @@ export async function onRequestPost({ request, env }) {
   if (!customer_name) return json({ ok: false, message: "お名前が必要です" }, 400);
   if (!isValidEmail(customer_email)) return json({ ok: false, message: "有効なメールアドレスが必要です" }, 400);
   if (!requirements) return json({ ok: false, message: "要件・ご相談内容が必要です" }, 400);
+
+  if (isTestSlug(service_slug)) return json({ ok: false, message: "このサービスは受け付けていません" }, 404);
 
   // サービス存在チェック (任意 — サービス指定なしでも受け付ける)
   let service = null;

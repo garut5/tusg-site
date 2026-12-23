@@ -15,7 +15,11 @@
 //   CONSULTATION_NOTIFICATION_CC 例: (空でも可)
 //   SITE_URL                     例: https://tusg.co.jp
 //
-// D1・Turnstile・管理画面は次PRで追加。MVP はメール通知のみ。
+// 同意の記録だけ D1（consents）に残す。ご相談の内容はメールで届く。
+
+import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { COMMON_QUESTIONS, BRANCH_QUESTIONS } from "../../public/js/consultation/config.js";
+import { isAllowedOption } from "../../public/js/consultation/logic.js";
 
 // ---- 定数 ----
 const ALLOWED_ORIGINS = new Set([
@@ -146,7 +150,30 @@ async function sendMail(env, opts) {
   }
 }
 
-function buildInternalMail(payload, ref, env) {
+/** 質問への回答を、画面と同じ問いの文で並べる。画面に無い問い・選択肢は載せない */
+function answerRows(payload) {
+  const rows = [];
+  const seen = new Set();
+  const add = (questions, store) => {
+    if (!store || typeof store !== "object") return;
+    for (const q of questions) {
+      if (seen.has(q.id) || !Object.hasOwn(store, q.id)) continue;
+      const v = store[q.id];
+      const values = (q.type === "multi" ? (Array.isArray(v) ? v : []) : [v])
+        .filter((x) => isAllowedOption(q.id, x))
+        .map((x) => sanitizeText(x, 300).trim())
+        .filter(Boolean);
+      if (!values.length) continue;
+      seen.add(q.id);
+      rows.push([q.label, [...new Set(values)].join("、")]);
+    }
+  };
+  add(COMMON_QUESTIONS, payload.common);
+  add(Object.values(BRANCH_QUESTIONS).flat(), payload.branch);
+  return rows;
+}
+
+function buildInternalMail(payload, ref, consent) {
   const primaryLabel = PRIMARY_LABELS[payload.primary_issue] || "未分類";
   const c = payload.contact || {};
   const industry = payload.common?.industry || "未回答";
@@ -155,8 +182,18 @@ function buildInternalMail(payload, ref, env) {
   const resultTitle = payload.result?.category_title || "参考情報 (未分類)";
   const method = { email: "メール", phone: "電話", any: "どちらでもよい" }[c.preferredContactMethod] || "未指定";
 
-  // ⚠️ 通知メール本文は概要のみに絞る。詳細は認証済み管理画面で確認する方針。
-  //    本MVPには管理画面がないため、担当者に必要な最低限の情報のみ含める。
+  // 回答と自由記述は、このメールのほかに残る所が無いので、全部載せる。
+  const answers = answerRows(payload);
+  const freeText = typeof payload.free_text === "string" ? payload.free_text.trim() : "";
+  const consentLine = `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`;
+  const marketingLine = consent.marketing ? `希望する（記録 ${consent.marketingId || "失敗"}）` : "希望しない";
+  const extra = [
+    ["連絡しやすい時間帯", c.preferredContactTime],
+    ["都道府県", c.prefecture],
+    ["WebサイトURL", c.websiteUrl],
+    ["同意", consentLine],
+    ["ご案内のメール", marketingLine],
+  ].filter(([, v]) => v);
   const text = [
     `TUSGコーポレートサイトに新しいご相談が届きました。`,
     ``,
@@ -173,10 +210,18 @@ function buildInternalMail(payload, ref, env) {
     `業種: ${industry}`,
     `予算感: ${budget}`,
     ``,
-    `※詳細な自由記述はメール本文には含めていません。今後、認証付き管理画面で確認できるようにする予定です。`,
+    ...extra.map(([k, v]) => `${k}: ${v}`),
+    ``,
+    `【質問への回答】`,
+    ...(answers.length ? answers.map(([k, v]) => `${k}: ${v}`) : ["（回答なし）"]),
+    ``,
+    `【自由記述】`,
+    freeText || "（記入なし）",
+    ``,
     `※このメールへの直接返信は避け、記載されたメールアドレス宛に返信してください。`,
   ].join("\n");
 
+  const tr = (k, v) => `<tr><th style="text-align:left;padding:6px 16px 6px 0;color:#666;vertical-align:top;">${escapeHtml(k)}</th><td style="padding:6px 0;">${escapeHtml(v)}</td></tr>`;
   const html = `<div style="font-family:sans-serif;font-size:14px;line-height:1.7;">
 <h2 style="margin:0 0 12px;">TUSGコーポレートサイト｜新しいご相談</h2>
 <table style="border-collapse:collapse;">
@@ -191,8 +236,12 @@ function buildInternalMail(payload, ref, env) {
 <tr><th style="text-align:left;padding:6px 16px 6px 0;color:#666;">希望連絡方法</th><td style="padding:6px 0;">${escapeHtml(method)}</td></tr>
 <tr><th style="text-align:left;padding:6px 16px 6px 0;color:#666;">業種</th><td style="padding:6px 0;">${escapeHtml(industry)}</td></tr>
 <tr><th style="text-align:left;padding:6px 16px 6px 0;color:#666;">予算感</th><td style="padding:6px 0;">${escapeHtml(budget)}</td></tr>
+${extra.map(([k, v]) => tr(k, v)).join("\n")}
 </table>
-<p style="margin:16px 0 0;color:#7a5e08;font-size:12px;">※詳細な自由記述はメール本文には含めていません。認証付き管理画面で確認する運用に統一する予定です。</p>
+<h3 style="margin:20px 0 8px;">質問への回答</h3>
+${answers.length ? `<table style="border-collapse:collapse;">${answers.map(([k, v]) => tr(k, v)).join("\n")}</table>` : "<p>（回答なし）</p>"}
+<h3 style="margin:20px 0 8px;">自由記述</h3>
+<div style="white-space:pre-wrap;background:#f7f7f7;border-radius:6px;padding:12px 14px;">${escapeHtml(freeText || "（記入なし）")}</div>
 </div>`;
   return { text, html };
 }
@@ -433,6 +482,10 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, message: "Validation failed", errors }, 422);
     }
 
+    if (payload.policy_version !== PRIVACY_VERSION) {
+      return json({ ok: false, message: STALE_CONSENT_MESSAGE }, 422);
+    }
+
     // Sanitize free-text
     if (typeof payload.free_text === "string") {
       payload.free_text = sanitizeText(payload.free_text, 2000);
@@ -445,7 +498,20 @@ export async function onRequestPost({ request, env }) {
     const fromName = env.RESEND_FROM_NAME || "TUSGコーポレートサイト";
     const from = `${fromName} <${fromEmail}>`;
 
-    const internal = buildInternalMail(payload, ref, env);
+    // 同意の記録（残せなくても送信は止めない）
+    const consent = { version: PRIVACY_VERSION, at: Date.now(), marketing: payload.consent.marketing === true };
+    const who = {
+      email: payload.contact.email.trim(),
+      company: payload.contact.companyName.trim(),
+      subjectRef: ref,
+      now: consent.at,
+    };
+    consent.id = await recordConsent(env.TUSG_DB, request, { kind: "consultation", ...who });
+    if (consent.marketing) {
+      consent.marketingId = await recordConsent(env.TUSG_DB, request, { kind: "marketing", ...who });
+    }
+
+    const internal = buildInternalMail(payload, ref, consent);
     const customer = buildCustomerMail(payload, ref, env);
 
     // 内部通知は必須。失敗した場合はエラーを返す。

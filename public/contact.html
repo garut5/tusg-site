@@ -170,7 +170,7 @@
       </aside>
 
       <div>
-        <form class="form" action="/api/contact" method="post" novalidate>
+        <form class="form" action="/api/contact" method="post">
           <div class="form__row">
             <label for="inquiryType">お問い合わせ種別<span class="req">*</span></label>
             <select id="inquiryType" name="inquiryType" required>
@@ -214,9 +214,10 @@
             </div>
           </details>
 
+          <input type="hidden" name="policy_version" value="2026-12-23">
           <label class="consent">
             <input type="checkbox" name="consent" required>
-            <span><a href="/privacy.html">プライバシーポリシー</a>に同意のうえ送信します(必須)</span>
+            <span><a href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>を読み、<a href="/privacy#gaikoku" target="_blank" rel="noopener">第3項に記載したアメリカ合衆国の事業者（Resend・Google）への提供</a>を含めて同意します（必須）</span>
           </label>
 
           <div class="honeypot" aria-hidden="true">
@@ -227,7 +228,7 @@
           <button type="submit" class="btn btn--primary btn--lg">送信する →</button>
 
           <p class="muted small mb-0">
-            送信いただいた個人情報は、お問い合わせ対応のみに使用します。
+            お送りいただいた情報は、お問い合わせへの回答、ご連絡、ご提案とお見積り、対応の記録、サービスの改善と企画のために使います。同意の記録と不正な送信の防止のため、IPアドレスとブラウザの情報も記録します。
           </p>
         </form>
       </div>
@@ -266,6 +267,7 @@
           <li><a href="/compliance.html">取引方針・コンプライアンス</a></li>
           <li><a href="/business.html">事業内容</a></li>
           <li><a href="/privacy.html">プライバシーポリシー</a></li>
+          <li><a href="/policies">規約・ポリシー</a></li>
           <li><a href="/faq.html">よくあるご質問</a></li>
         </ul>
       </div>
@@ -281,7 +283,7 @@
     <div class="trust-bar">
       <dl class="trust-bar__grid">
         <div><dt>商号</dt><dd>合同会社TUSG</dd></div>
-        <div><dt>代表</dt><dd>坂本 豪</dd></div>
+        <div><dt>代表社員</dt><dd>坂本 豪</dd></div>
         <div><dt>設立</dt><dd>2026年2月11日</dd></div>
         <div><dt>会社法人等番号</dt><dd>1200-03-031923</dd></div>
       </dl>

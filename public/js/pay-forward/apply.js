@@ -116,8 +116,8 @@
       // ★ apply ページでは instant サービスのみ選択可能にする
       services = (data.services || []).filter((s) => s.service_type === "instant");
       if (services.length === 0) {
-        serviceSel.innerHTML = '<option value="">お申込み可能なサービスはまだありません</option>';
-        submitBtn.disabled = true;
+        for (const id of ["apply-form", "apply-lead", "apply-policy"]) document.getElementById(id).style.display = "none";
+        document.getElementById("no-services").style.display = "block";
         return;
       }
       if (services.length === 1) {

@@ -1,0 +1,109 @@
+# 歯止めをわざと壊して確かめた結果（2026-12-22T15:39:13.835Z）
+# 作業場: claude/migrations-guard-tusg-site @ 44cbe4e・node v22.23.5
+# 流したもの: npm test（＝package.json の test）
+
+## 壊す前: exit 0・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 31・fail 0 → 期待どおり（全部通る）
+
+## 01 同じ番号の .sql を1本足す（pay-forward/0004_dup_check.sql。0004 が2本）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  出た行: - migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 02 番号を1つ飛ばして足す（pay-forward/0006_gap.sql。0005 が無い）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  出た行: - migrations/pay-forward/ に 0005 が無い
+  戻したあとの git status: 壊す前と同じ
+
+## 03 桁の足りない名前（pay-forward/5_short.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  出た行: - pay-forward/5_short.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 04 大文字・ハイフンの名前（pay-forward/0005_Bad-Name.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  出た行: - pay-forward/0005_Bad-Name.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 05 拡張子が大文字（pay-forward/0005_upper.SQL）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 名前の体裁が揃っている（4けた＋_＋小文字＋.sql）
+  出た行: - pay-forward/0005_upper.SQL
+  戻したあとの git status: 壊す前と同じ
+
+## 06 中身がコメントだけ（pay-forward/0005_empty.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 中身が空の移行が無い
+  出た行: - pay-forward/0005_empty.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 07 既定値の無い NOT NULL の列を足す（pay-forward/0005_notnull.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける
+  出た行: - pay-forward/0005_notnull.sql: ALTER TABLE services ADD COLUMN memo TEXT NOT NULL
+  戻したあとの git status: 壊す前と同じ
+
+## 08 新しいフォルダーに同じ番号を2本（migrations/other/0001_a.sql と 0001_b.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  出た行: - migrations/other/ の 0001: 0001_a.sql と 0001_b.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 09 migrations/ の直下に同じ番号を2本（0001_root_a.sql と 0001_root_b.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 🔴 同じ番号の移行が2つ無い（フォルダーごと）
+  出た行: - migrations/ の 0001: 0001_root_a.sql と 0001_root_b.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 10 migrations/ の直下に、先頭が 0003 の .sql を1本（0003_root.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  出た行: - migrations/ の先頭が 0003（0000 か 0001 から始める）
+  戻したあとの git status: 壊す前と同じ
+
+## 11 途中の1本を消す（pay-forward/0002_seed_assumptions.sql）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 29・fail 2）
+  落ちたテスト:
+    not ok: 移行が 4 本以上ある（読めていることの確認）
+    not ok: 番号が飛んでいない（フォルダーごと。先頭は 0000 か 0001）
+  出た行: - migrations/pay-forward/ に 0002 が無い
+  戻したあとの git status: 壊す前と同じ
+
+## 12 最後の1本を消す（pay-forward/0004_inquiries.sql。番号は飛ばないが本数が減る）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 移行が 4 本以上ある（読めていることの確認）
+  出た行: error: '/home/user/wt/tusg-site-guard/migrations の下の .sql が 3 本しか無い（4 本以上あるはず）。消したか、読み先を間違えている'
+  戻したあとの git status: 壊す前と同じ
+
+## 13 読み先が無い（migrations/ を別の名前にする）
+  結果: 期待どおり（exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  落ちたテスト:
+    not ok: 移行が 4 本以上ある（読めていることの確認）
+  出た行: error: '/home/user/wt/tusg-site-guard/migrations の下の .sql が 0 本しか無い（4 本以上あるはず）。消したか、読み先を間違えている'
+  戻したあとの git status: 壊す前と同じ
+
+## 許可リストに「pay-forward/0004_inquiries.sql と pay-forward/0004_dup_check.sql」の組を入れ、その2本がある
+  結果: 期待どおり（その組は通る。exit 0・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 31・fail 0）
+## そこへ同じ番号の3本目（pay-forward/0004_third.sql）を足す
+  結果: 期待どおり（「同じ番号」がまた落ちる。exit 1・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 30・fail 1）
+  出た行: - migrations/pay-forward/ の 0004: 0004_dup_check.sql と 0004_inquiries.sql と 0004_third.sql
+  戻したあとの git status: 壊す前と同じ
+
+## 全部戻したあと: exit 0・consultation: == 31 passed, 0 failed ==／node --test: tests 31・pass 31・fail 0 → 期待どおり（全部通る）
+  git status --porcelain が壊す前と同じ: はい
+
+# まとめ: 期待どおり 17 件／期待と違う 0 件

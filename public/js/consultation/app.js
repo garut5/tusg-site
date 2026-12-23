@@ -2,12 +2,11 @@
 // State machine + Renderer。sessionStorage で回答保持。
 
 import {
-  POLICY_VERSION,
   PRIMARY_ISSUES,
   COMMON_QUESTIONS,
   BRANCH_QUESTIONS,
   FREE_TEXT_CONFIG,
-} from "./config.js?v=1786400002";
+} from "./config.js?v=1786700000";
 import {
   classify,
   isValidEmail,
@@ -91,6 +90,15 @@ function setStep(step) {
 const root = document.getElementById("consultation-root");
 if (!root) {
   console.warn("[consultation] #consultation-root not found");
+}
+
+// 同意は、いま画面に出しているポリシーの版に対してもらう。
+// 前の版の画面で入れたチェックが sessionStorage に残っていたら外す。
+const POLICY_VERSION = root?.dataset.policyVersion || "";
+initialState.policy_version = POLICY_VERSION;
+if (state.policy_version !== POLICY_VERSION) {
+  state.answers.consent = deepClone(initialState.answers.consent);
+  state.policy_version = POLICY_VERSION;
 }
 
 // 子ノードは必ず textNode / Element 経由で挿入 (innerHTML は使わない)
@@ -351,7 +359,7 @@ function renderContact() {
   const err = state.errors;
   return el("section", { class: "wiz-card" },
     el("h2", { class: "wiz-h" }, "ご連絡先を教えてください"),
-    el("p", { class: "wiz-hint" }, "*は必須項目です。ご相談への回答と必要なご連絡のためだけに利用します。"),
+    el("p", { class: "wiz-hint" }, "*は必須項目です。お送りいただいた情報は、診断結果の送信、ご相談への回答、ご連絡、ご提案とお見積り、対応の記録、サービスの改善と企画のために使います。同意の記録と不正な送信の防止のため、IPアドレスとブラウザの情報も記録します。"),
     el("div", { class: "wiz-field" },
       el("label", { class: "wiz-field__label", for: "c-company" }, "会社名または屋号 *"),
       el("input", { id: "c-company", type: "text", class: "wiz-input", value: c.companyName, autocomplete: "organization",
@@ -487,16 +495,18 @@ function renderConfirm() {
       el("input", { type: "checkbox", checked: consent.privacy ? true : null,
         onChange: (e) => { consent.privacy = e.target.checked; save(); render(); } }),
       el("span", null,
-        "必須: ",
-        el("a", { href: "/privacy.html", target: "_blank", rel: "noopener" }, "プライバシーポリシー"),
-        " を確認し、相談への回答および必要な連絡のために入力情報が利用されることに同意します。"
+        "必須：",
+        el("a", { href: "/privacy", target: "_blank", rel: "noopener" }, "プライバシーポリシー"),
+        "を読み、",
+        el("a", { href: "/privacy#gaikoku", target: "_blank", rel: "noopener" }, "第3項に記載したアメリカ合衆国の事業者（Resend・Google）への提供"),
+        "を含めて同意します。"
       )
     ),
     state.errors.consent && el("p", { class: "wiz-error", role: "alert" }, state.errors.consent),
     el("label", { class: "wiz-consent" },
       el("input", { type: "checkbox", checked: consent.marketing ? true : null,
         onChange: (e) => { consent.marketing = e.target.checked; save(); } }),
-      el("span", null, "任意: TUSGからサービスや新しい取り組みに関するご案内を受け取る")
+      el("span", null, "任意：合同会社TUSGのサービスと取り組みのご案内をメールで受け取ります。いつでも停止できます。")
     ),
 
     // ハニーポット

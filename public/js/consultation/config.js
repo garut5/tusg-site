@@ -2,9 +2,7 @@
 // 質問・分岐・スコアリング・結果テンプレを単一の設定オブジェクトに集約。
 // ロジック本体は logic.js、UI は app.js に分離。
 //
-// 変更時は必ず POLICY_VERSION も検討 (プライバシー同意記録が変わる場合)。
-
-export const POLICY_VERSION = "1.0.0";
+// プライバシーポリシーの版は functions/_legal.js で決め、/hearing.html の data-policy-version で画面に渡す。
 
 // -------- 業務カテゴリ (結果分類) --------
 export const CATEGORIES = {

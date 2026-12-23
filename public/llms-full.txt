@@ -3,7 +3,7 @@
 ## 会社概要
 - 商号: 合同会社TUSG
 - 英名: TUSG LLC
-- 代表: 坂本 豪
+- 代表社員: 坂本 豪
 - 設立: 2026年2月11日
 - 会社法人等番号: 1200-03-031923
 - 所在地: 〒542-0081 大阪府大阪市中央区南船場3丁目2番22号 おおきに南船場ビル205
@@ -62,5 +62,6 @@
 - 会社概要: https://tusg.co.jp/company.html
 - 取引方針・コンプライアンス: https://tusg.co.jp/compliance.html
 - プライバシーポリシー: https://tusg.co.jp/privacy.html
+- 規約・ポリシーの一覧: https://tusg.co.jp/policies
 - よくあるご質問: https://tusg.co.jp/faq.html
 - お問い合わせ: https://tusg.co.jp/contact.html
