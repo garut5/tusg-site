@@ -3,15 +3,29 @@
 // 出す日を変えるとき：REVISED_ON を直し、`npm run legal:build` を流す（ページ・版の固定ページ・
 // フォームの版・sitemap が作り直される）。公開した後に文を変えるときも同じで、必ず新しい日にする
 // （公開した版の固定ページと sha256 は書き換えない。古い版は PRIVACY_VERSIONS に残す）。
-
-/** プライバシーポリシーと取引方針の改定日（日本時間） */
-export const REVISED_ON = "2026-12-23";
+// 公開済みの版と同じ日には出せない。いまの版は、早くて 2026-12-24（2026-12-23 の版は公開済み）。
 
 /**
- * 2026年12月の改定の日（改定のお知らせと、過去の版の「いつまで掲載したか」に使う）。
- * 次の改定のときは、ここを公開した日の文字に固定してから REVISED_ON を進める。
+ * プライバシーポリシーの改定日（日本時間）。本番に出す日に合わせる。
+ * まだ公開していない版の日を直すときは、次の順に直す。
+ *   1. ここの日と、PRIVACY_VERSIONS のその版の行の日を、同じ日にする（公開済みの版の行には触らない）
+ *   2. 前の日の名前でできた public/policies/privacy-<日>.html を消す
+ *   3. `npm run legal:build` を流す。本文に改定日が入るので、ここで1度止まって新しい指紋が出る。
+ *      その版の行の指紋をその値に直し、もう1度流す
  */
-export const REVISION_2026_12 = REVISED_ON;
+export const REVISED_ON = "2026-12-24";
+
+/**
+ * 2026年12月の改定の日（改定のお知らせ・取引方針・過去の版の「いつまで掲載したか」に使う）。公開した日で固定。
+ */
+export const REVISION_2026_12 = "2026-12-23";
+
+/**
+ * お問い合わせと30秒無料診断の内容をデータベースにも残すようにした改定の日（そのお知らせに使う）。
+ * 次の改定のときは、ここを公開した日の文字に固定してから REVISED_ON を進める
+ * （あわせて、公開した版の指紋を tests/legal.test.mjs の PUBLISHED に足す）。
+ */
+export const REVISION_INQUIRY_STORAGE = REVISED_ON;
 
 /** いまの版。同意の記録に残す */
 export const PRIVACY_VERSION = REVISED_ON;
@@ -23,6 +37,7 @@ export const PRIVACY_VERSION = REVISED_ON;
 export const PRIVACY_VERSIONS = {
   "2026-06-30": "45abf847f08b1b363657105a8c2b40fd23f337d894d6564d587326cc36ab5081",
   "2026-12-23": "59076339b377e8b5f4c42204479b72df5549268228158358f4e3eebdda99db08",
+  "2026-12-24": "0cfae9338f37654f6697e562a8c2c9eb6190dc9fc054ba33f0f0db4dca51dbcb",
 };
 
 const FOREIGN =

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { REVISED_ON, REVISION_2026_12, PRIVACY_VERSIONS } from "../functions/_legal.js";
+import { REVISED_ON, REVISION_2026_12, REVISION_INQUIRY_STORAGE, PRIVACY_VERSIONS } from "../functions/_legal.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -18,6 +18,7 @@ const fill = (s) =>
   s.replaceAll("{{REVISED_JA}}", ja(REVISED_ON))
     .replaceAll("{{REVISED}}", REVISED_ON)
     .replaceAll("{{NOTICE_JA}}", ja(REVISION_2026_12))
+    .replaceAll("{{STORAGE_NOTICE_JA}}", ja(REVISION_INQUIRY_STORAGE))
     .replaceAll("{{LAST_DAY_JA}}", ja(dayBefore(REVISION_2026_12)));
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -81,11 +82,15 @@ const pastNote = (s) => `<section class="section legal-past"><div class="contain
 
 /** 作るページの全部と、版ごとの指紋 */
 export function build() {
+  if (REVISED_ON <= REVISION_2026_12) {
+    throw new Error(`REVISED_ON（${REVISED_ON}）は、公開済みの版（${REVISION_2026_12}）より後の日にする。同じ日にすると、公開した版が新しい文で上書きされる`);
+  }
   const doc = (f) => mdToHtml(fill(read(`legal/${f}.md`)));
   const privacy = doc("privacy");
   const compliance = doc("compliance");
   const policies = doc("policies");
   const notice = doc("2026-12-revision");
+  const storageNotice = doc("2026-12-inquiry-storage");
   const oldPrivacy = past("privacy-2026-06-30");
   const oldCompliance = past("compliance-until-2026-12");
   const privacyMain = wrap(privacy.html);
@@ -107,6 +112,8 @@ export function build() {
       lead: "", main: wrap(policies.html) }),
     page({ file: "public/policies/2026-12-revision.html", url: "/policies/2026-12-revision", title: notice.title, eyebrow: "NOTICE",
       desc: "合同会社TUSGのプライバシーポリシーと取引方針の改定のお知らせ。", lead: "", main: wrap(notice.html) }),
+    page({ file: "public/policies/2026-12-inquiry-storage.html", url: "/policies/2026-12-inquiry-storage", title: storageNotice.title, eyebrow: "NOTICE",
+      desc: "合同会社TUSGのプライバシーポリシーの改定のお知らせ（お問い合わせと30秒無料診断の内容の保存先）。", lead: "", main: wrap(storageNotice.html) }),
     page({ file: "public/policies/privacy-2026-06-30.html", url: "/policies/privacy-2026-06-30", noindex: true,
       title: "プライバシーポリシー（過去の版）", eyebrow: "PRIVACY POLICY", desc: "合同会社TUSGのプライバシーポリシーの過去の版。",
       lead: oldPrivacy.lead,
@@ -126,10 +133,11 @@ export function build() {
   pages.push(swap("public/contact.html", /(name="policy_version" value=")[^"]*/, `$1${REVISED_ON}`));
   pages.push(swap("public/hearing.html", /(data-policy-version=")[^"]*/, `$1${REVISED_ON}`));
   let map = read("public/sitemap.xml");
-  for (const u of ["privacy.html", "compliance.html", "policies", "policies/2026-12-revision"]) {
+  for (const [u, day] of [["privacy.html", REVISED_ON], ["policies", REVISED_ON], ["compliance.html", REVISION_2026_12],
+    ["policies/2026-12-revision", REVISION_2026_12], ["policies/2026-12-inquiry-storage", REVISION_INQUIRY_STORAGE]]) {
     const re = new RegExp(`(<loc>https://tusg\\.co\\.jp/${u.replace(".", "\\.")}</loc><lastmod>)[^<]*`);
     if (!re.test(map)) throw new Error(`sitemap.xml に ${u} が無い`);
-    map = map.replace(re, `$1${REVISED_ON}`);
+    map = map.replace(re, `$1${day}`);
   }
   pages.push({ file: "public/sitemap.xml", html: map });
 
@@ -141,7 +149,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const bad = Object.entries(hashes).filter(([v, h]) => PRIVACY_VERSIONS[v] !== h);
   if (bad.length) {
     console.error("functions/_legal.js の PRIVACY_VERSIONS と本文の指紋が違います。");
-    console.error("公開した後の文を変えるなら、REVISED_ON を新しい日にして、版を足してください。公開の前なら、次に直してください：");
+    console.error("公開した後の文を変えるなら、REVISED_ON を新しい日にして、版を足してください。まだ公開していない版なら、次に直してください：");
     for (const [v, h] of bad) console.error(`  "${v}": "${h}",`);
     process.exit(1);
   }

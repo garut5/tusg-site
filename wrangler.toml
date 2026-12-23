@@ -72,7 +72,8 @@ ADMIN_ALLOWED_EMAILS = "goandgoing53@gmail.com"
 #   3) wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0001_init.sql
 #   4) wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0002_seed_assumptions.sql
 #   5) wrangler d1 execute tusg-main --remote --file=migrations/pay-forward/0003_seed_services.sql
-#   6) 下記ブロックのコメントアウトを外して deploy
+#   6) 0004 以降も、番号の順に同じ形で1本ずつ流す（コードを出す前に流す。最新は 0006_site_inquiries.sql）
+#   7) 下記ブロックのコメントアウトを外して deploy
 #
 [[d1_databases]]
 binding = "TUSG_DB"

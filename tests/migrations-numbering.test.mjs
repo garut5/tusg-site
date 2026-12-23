@@ -160,3 +160,21 @@ test('🔴 ADD COLUMN に NOT NULL を付けるなら、DEFAULT も付ける', (
   }
   assert.deepEqual(bad, [], `既定値の無い NOT NULL の列を足している（DEFAULT を付ける）:${list(bad)}`);
 });
+
+test('🔴 流し方の手順に、移行が全部載っている', () => {
+  // 手で1本ずつ流すので、手順に載っていない移行は流し忘れる
+  // （0004・0005 は、足したときに手順へ書き足されず、0001〜0003 だけが載ったままになっていた）
+  const everyFile = ['docs/pay-forward/admin-setup.md', 'public/admin/admin.js'];
+  const missing = [];
+  for (const doc of everyFile) {
+    const text = readFileSync(join(root, doc), 'utf8');
+    for (const p of ALL) if (!text.includes(`migrations/${p}`)) missing.push(`${doc} に migrations/${p} が無い`);
+  }
+  // wrangler.toml は「0004 以降も番号の順に流す。最新は …」と書く形なので、いちばん新しい1本の名前を見る
+  const toml = readFileSync(join(root, 'wrangler.toml'), 'utf8');
+  for (const g of GROUPS) {
+    const newest = g.files[g.files.length - 1];
+    if (!toml.includes(newest)) missing.push(`wrangler.toml に、いちばん新しい ${pathOf(g, newest)} の名前が無い`);
+  }
+  assert.deepEqual(missing, [], `移行を足したのに、流し方の手順へ書き足していない:${list(missing)}`);
+});

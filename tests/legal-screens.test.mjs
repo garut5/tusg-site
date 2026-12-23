@@ -29,7 +29,7 @@ class El {
 
 /** 診断の画面を開く。session は前に開いたときの sessionStorage */
 let opened = 0;
-async function openWizard(session = {}) {
+async function openWizard(session = {}, mail = () => new Response('{}', { status: 200 })) {
   const root = new El('div');
   root.dataset.policyVersion = /data-policy-version="([^"]*)"/.exec(readFileSync(pub('hearing.html'), 'utf8'))[1];
   const store = new Map(Object.entries({ 'tusg-consultation-started-at': String(Date.now() - 60000), ...session }));
@@ -44,7 +44,7 @@ async function openWizard(session = {}) {
     sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
     window: { scrollTo() {} },
     fetch: async (url, init) => {
-      if (url !== '/api/consultations') return new Response('{}', { status: 200 }); // メール
+      if (url !== '/api/consultations') return mail(JSON.parse(init.body));
       got.posts.push(JSON.parse(init.body));
       const headers = { ...init.headers, 'cf-connecting-ip': `198.51.100.${opened}` };
       const r = await consult({ request: new Request(`https://tusg.co.jp${url}`, { ...init, headers }), env });
@@ -107,6 +107,25 @@ test('診断の画面：画面が実際に送る内容で、サーバーが受�
     assert.deepEqual(rows(w.db), (marketing ? ['consultation', 'marketing'] : ['consultation']).map((kind) =>
       ({ kind, version: PRIVACY_VERSION, screen_text: CONSENT_TEXTS[kind], email: 'a@example.com' })));
     assert.match(w.root.text, /ご相談を受け付けました/);
+  }
+});
+
+test('診断の画面：控えのメールは、送れたときだけ「お送りしました」と出す', async () => {
+  const SENT = /自動返信メールをお送りしました/;
+  const UNSURE = /確認のメールをお送りできなかった可能性があります/;
+  const fail = () => new Response('{}', { status: 500 });
+  for (const [mail, yes, no] of [[undefined, SENT, UNSURE], [fail, UNSURE, SENT], [(m) => (m.to[0] === 'a@example.com' ? fail() : new Response('{}')), UNSURE, SENT]]) {
+    const w = await openWizard({}, mail);
+    await toConfirm(w);
+    w.check(0);
+    await w.click('この内容で相談を送信する');
+    assert.deepEqual(w.statuses, [200]);
+    const again = await openWizard({ 'tusg-consultation-v1': JSON.stringify(w.saved()) }); // 完了の画面を開き直す
+    for (const { root } of [w, again]) {
+      assert.match(root.text, /ご相談を受け付けました。受付番号\S+/);
+      assert.match(root.text, yes);
+      assert.doesNotMatch(root.text, no);
+    }
   }
 });
 
