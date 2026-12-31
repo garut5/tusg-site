@@ -62,6 +62,7 @@ test('公開した版は、固定のページの本文が全部、指紋どお�
 const PUBLISHED = {
   '2026-06-30': '45abf847f08b1b363657105a8c2b40fd23f337d894d6564d587326cc36ab5081',
   '2026-12-23': '59076339b377e8b5f4c42204479b72df5549268228158358f4e3eebdda99db08',
+  '2026-12-24': '0cfae9338f37654f6697e562a8c2c9eb6190dc9fc054ba33f0f0db4dca51dbcb',
 };
 test('公開済みの版の指紋が、公開したときのまま。いまの版は、公開済みの版より後の日', () => {
   for (const [v, h] of Object.entries(PUBLISHED)) {

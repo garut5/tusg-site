@@ -14,7 +14,7 @@
 //   CONTACT_FROM_NAME  送信元表示名
 //   CONTACT_REDIRECT   送信成功時の遷移先 (デフォルト: /thanks.html)
 
-import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, consentCopy, formatJst, recordConsent } from "../_legal.js";
 import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 
 // ---- 定数 (consultations.js と同じポリシー) ----
@@ -130,6 +130,7 @@ function buildMailBodies(fields, consent, saved) {
     ["メール", sanitizeSingleLine(fields.email || "", 254)],
     ["電話番号", sanitizeSingleLine(fields.phone || "", 20)],
     ["同意", `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`],
+    ...consentCopy("contact", consent.id, consent),
   ];
   if (!saved) rows.push(["管理画面への保存", "失敗（管理画面には出ません。このメールで対応してください）"]);
   const msg = sanitizeText(fields.message || "", 2000);
