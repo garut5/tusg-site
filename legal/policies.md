@@ -19,8 +19,14 @@
 システムの開発、導入支援及び業務委託は、個別の契約書によります。
 
 - [取引方針](/compliance)
-- 規約改定のお知らせ：[{{STORAGE_NOTICE_JA}}](/policies/2026-12-inquiry-storage)、[{{NOTICE_JA}}](/policies/2026-12-revision)
-- プライバシーポリシーの版：[{{REVISED_JA}}の版](/policies/privacy-{{REVISED}})、[2026年12月23日の版](/policies/privacy-2026-12-23)、[2026年6月30日の版（同年10月に一部追記）](/policies/privacy-2026-06-30)
+- 規約改定のお知らせ：[2026年12月31日](/policies/2026-12-31-revision)、[{{STORAGE_NOTICE_JA}}](/policies/2026-12-inquiry-storage)、[{{NOTICE_JA}}](/policies/2026-12-revision)
+- プライバシーポリシーの版：[{{REVISED_JA}}の版](/policies/privacy-{{REVISED}})、[2026年12月24日の版](/policies/privacy-2026-12-24)、[2026年12月23日の版](/policies/privacy-2026-12-23)、[2026年6月30日の版（同年10月に一部追記）](/policies/privacy-2026-06-30)
 - 取引方針の過去の版：[{{LAST_DAY_JA}}まで掲載した版](/policies/compliance-until-2026-12)
 
 お問い合わせ：info@tusg.co.jp
+
+ストアコネクトの過去の版：[利用規約（2026年12月23日）](/policies/store-connect-terms-2026-12-23)・[プライバシーポリシー（2026年12月23日）](/policies/store-connect-privacy-2026-12-23)
+
+- [取引方針・コンプライアンス（2026年12月23日の版）](/policies/compliance-2026-12-23)
+- [ストアコネクト利用規約（2026年12月31日の版）](/policies/store-connect-terms-2026-12-31)
+- [ストアコネクトプライバシーポリシー（2026年12月31日の版）](/policies/store-connect-privacy-2026-12-31)

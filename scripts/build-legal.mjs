@@ -91,12 +91,15 @@ export function build() {
   const policies = doc("policies");
   const notice = doc("2026-12-revision");
   const storageNotice = doc("2026-12-inquiry-storage");
+  const currentNotice = doc("2026-12-31-revision");
   const oldPrivacy = past("privacy-2026-06-30");
   const oldCompliance = past("compliance-until-2026-12");
   const privacyMain = wrap(privacy.html);
   const until = ja(dayBefore(REVISION_2026_12));
 
   const pages = [
+    page({ file: "public/policies/2026-12-31-revision.html", url: "/policies/2026-12-31-revision", title: currentNotice.title,
+      eyebrow: "NOTICE", desc: "会社サイトとストアコネクトの規約・ポリシーの改定のお知らせ。", lead: "", main: wrap(currentNotice.html) }),
     page({ file: "public/privacy.html", url: "/privacy.html", title: privacy.title, eyebrow: "PRIVACY POLICY",
       desc: "合同会社TUSGのプライバシーポリシー。取得する情報と利用目的、外部の事業者の利用、外部への送信、開示等の請求について。",
       lead: "<p>合同会社TUSGが取得する個人情報の取扱いです。</p>", main: privacyMain }),
@@ -124,6 +127,21 @@ export function build() {
       main: pastNote(`過去の版です。${until}まで掲載しました。いまの版は<a href="/compliance">取引方針・コンプライアンス</a>をご覧ください。`) + oldCompliance.main }),
   ];
 
+  for (const slug of ["store-connect-terms", "store-connect-privacy"]) {
+    const sc = doc(slug);
+    const desc = slug.endsWith("terms") ? "ストアコネクトの連携機能、操作の承認、解除及び責任について。" : "ストアコネクトが取り扱うGoogleユーザーデータ、委託、保存及び削除について。";
+    const links = `<p><a href="/policies/2026-12-31-revision">改定のお知らせ</a>・<a href="/policies/${slug}-2026-12-23">2026年12月23日の版</a></p>`;
+    const values = { TITLE: esc(sc.title), DESC: esc(desc), SLUG: slug, MAIN: wrap(links + sc.html) };
+    const html = read("legal/_store-connect-shell.html").replace(/%%([A-Z]+)%%/g, (_, k) => {
+      if (!(k in values)) throw new Error(`ストアコネクトの差し込み値が無い: ${k}`);
+      return values[k];
+    });
+    pages.push({ file: `public/${slug}.html`, html });
+    pages.push({ file: `public/policies/${slug}-${REVISED_ON}.html`, html: html
+      .replace('content="index,follow"', 'content="noindex,follow"')
+      .replace(`rel="canonical" href="https://tusg.co.jp/${slug}"`, `rel="canonical" href="https://tusg.co.jp/policies/${slug}-${REVISED_ON}"`) });
+  }
+
   // フォームが送る版と、sitemap の日付
   const swap = (file, re, to) => {
     const src = read(file);
@@ -133,7 +151,8 @@ export function build() {
   pages.push(swap("public/contact.html", /(name="policy_version" value=")[^"]*/, `$1${REVISED_ON}`));
   pages.push(swap("public/hearing.html", /(data-policy-version=")[^"]*/, `$1${REVISED_ON}`));
   let map = read("public/sitemap.xml");
-  for (const [u, day] of [["privacy.html", REVISED_ON], ["policies", REVISED_ON], ["compliance.html", REVISION_2026_12],
+  for (const [u, day] of [["privacy.html", REVISED_ON], ["policies", REVISED_ON], ["compliance.html", REVISED_ON],
+    ["store-connect-terms.html", REVISED_ON], ["store-connect-privacy.html", REVISED_ON],
     ["policies/2026-12-revision", REVISION_2026_12], ["policies/2026-12-inquiry-storage", REVISION_INQUIRY_STORAGE]]) {
     const re = new RegExp(`(<loc>https://tusg\\.co\\.jp/${u.replace(".", "\\.")}</loc><lastmod>)[^<]*`);
     if (!re.test(map)) throw new Error(`sitemap.xml に ${u} が無い`);

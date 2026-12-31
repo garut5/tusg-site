@@ -84,14 +84,19 @@ test('お問い合わせ：同意が無い・画面の版が古いときは 422 
   }
 });
 
-test('同意の記録に失敗しても、送信は止めない（本部のメールに失敗と出る）', async () => {
+test('同意の記録に失敗しても受付を続け、メールに同意の表示文・本文の指紋・日時の控えを残す', async () => {
   for (const env of [setup({ consents: false }).env, { ...setup().env, TUSG_DB: undefined }]) {
     sent = [];
     assert.equal((await contact({ request: form(C), env })).status, 303);
     assert.match(JSON.parse(sent[0].body).text, /記録 失敗/);
+    assert.ok(JSON.parse(sent[0].body).text.includes(CONSENT_TEXTS.contact));
+    assert.ok(JSON.parse(sent[0].body).text.includes(PRIVACY_VERSIONS[PRIVACY_VERSION]));
+    assert.match(JSON.parse(sent[0].body).text, /同意の受付日時（UTC）.*T\d\d:\d\d:/);
     sent = [];
     assert.equal((await consult({ request: post('/api/consultations', D), env })).status, 200);
     assert.match(JSON.parse(sent[0].body).text, /記録 失敗/);
+    assert.ok(JSON.parse(sent[0].body).text.includes(CONSENT_TEXTS.consultation));
+    assert.ok(JSON.parse(sent[0].body).text.includes(PRIVACY_VERSIONS[PRIVACY_VERSION]));
   }
 });
 

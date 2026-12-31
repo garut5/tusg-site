@@ -14,7 +14,7 @@
 //   CONTACT_FROM_NAME  送信元表示名
 //   CONTACT_REDIRECT   送信成功時の遷移先 (デフォルト: /thanks.html)
 
-import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
 import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 
 // ---- 定数 (consultations.js と同じポリシー) ----
@@ -132,6 +132,12 @@ function buildMailBodies(fields, consent, saved) {
     ["同意", `あり（プライバシーポリシー ${consent.version} の版・${formatJst(consent.at)}・記録 ${consent.id || "失敗"}）`],
   ];
   if (!saved) rows.push(["管理画面への保存", "失敗（管理画面には出ません。このメールで対応してください）"]);
+  if (!consent.id) rows.push(
+    ["同意の表示文（記録の控え）", CONSENT_TEXTS.contact],
+    ["ポリシー本文の指紋", PRIVACY_VERSIONS[consent.version]],
+    ["同意の受付日時（UTC）", new Date(consent.at).toISOString()],
+    ["同意したポリシー", `https://tusg.co.jp/policies/privacy-${consent.version}`],
+  );
   const msg = sanitizeText(fields.message || "", 2000);
 
   const text =
