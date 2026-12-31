@@ -60,6 +60,7 @@ test('公開した版は、固定のページの本文が全部、指紋どお�
 // 公開した版の指紋。_legal.js とは別にここにも持つ（_legal.js の値ごと書き換えても見つける）。
 // 足すだけにし、ある行は直さない。次の改定で REVISED_ON を進めるとき、公開した版をここに足す。
 const PUBLISHED = {
+  '2026-12-24': '0cfae9338f37654f6697e562a8c2c9eb6190dc9fc054ba33f0f0db4dca51dbcb',
   '2026-06-30': '45abf847f08b1b363657105a8c2b40fd23f337d894d6564d587326cc36ab5081',
   '2026-12-23': '59076339b377e8b5f4c42204479b72df5549268228158358f4e3eebdda99db08',
 };
@@ -215,7 +216,8 @@ test('サーバーがデータベースに残すお客様の情報が、全部�
 test('公開した改定のお知らせは、公開した日のまま（次の改定で日付が動かない）', () => {
   const [y, m, d] = '2026-12-23'.split('-').map(Number);
   assert.ok(textOf(read('public/policies/2026-12-revision.html')).includes(`${y}年${m}月${d}日合同会社TUSG`));
-  assert.match(read('public/sitemap.xml'), /compliance\.html<\/loc><lastmod>2026-12-23</);
+  assert.match(read('public/sitemap.xml'), /policies\/2026-12-revision<\/loc><lastmod>2026-12-23</);
+  assert.ok(read('public/sitemap.xml').includes(`compliance.html</loc><lastmod>${REVISED_ON}</lastmod>`));
 });
 
 test('ページの中のリンクの行き先がある（住所と #の印）', () => {

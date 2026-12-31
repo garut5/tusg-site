@@ -18,7 +18,7 @@
 // 同意（consents）とご相談の内容（site_inquiries）を D1 に残してから、メールを送る。
 // 残せればメールが送れなくても受け付け、残せなくてもメールが送れれば受け付ける。両方駄目なら 502。
 
-import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { CONSENT_TEXTS, PRIVACY_VERSION, PRIVACY_VERSIONS, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
 import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 import { COMMON_QUESTIONS, BRANCH_QUESTIONS } from "../../public/js/consultation/config.js";
 import { isAllowedOption } from "../../public/js/consultation/logic.js";
@@ -202,6 +202,13 @@ function buildInternalMail(payload, ref, consent, saved) {
     ["ご案内のメール", marketingLine],
     ["管理画面への保存", saved ? "" : "失敗（管理画面には出ません。このメールで対応してください）"],
   ].filter(([, v]) => v);
+  if (!consent.id) extra.push(
+    ["同意の表示文（記録の控え）", CONSENT_TEXTS.consultation],
+    ["ポリシー本文の指紋", PRIVACY_VERSIONS[consent.version]],
+    ["同意の受付日時（UTC）", new Date(consent.at).toISOString()],
+    ["同意したポリシー", `https://tusg.co.jp/policies/privacy-${consent.version}`],
+  );
+  if (consent.marketing && !consent.marketingId) extra.push(["案内メールの同意の表示文（記録の控え）", CONSENT_TEXTS.marketing]);
   const text = [
     `TUSGコーポレートサイトに新しいご相談が届きました。`,
     ``,
