@@ -20,7 +20,7 @@
 
 - [取引方針](/compliance)
 - 規約改定のお知らせ：[{{STORAGE_NOTICE_JA}}](/policies/2026-12-inquiry-storage)、[{{NOTICE_JA}}](/policies/2026-12-revision)
-- プライバシーポリシーの版：[{{REVISED_JA}}の版](/policies/privacy-{{REVISED}})、[2026年12月23日の版](/policies/privacy-2026-12-23)、[2026年6月30日の版（同年10月に一部追記）](/policies/privacy-2026-06-30)
+- プライバシーポリシーの版：[{{REVISED_JA}}の版](/policies/privacy-{{REVISED}})、[2026年12月24日の版](/policies/privacy-2026-12-24)、[2026年12月23日の版](/policies/privacy-2026-12-23)、[2026年6月30日の版（同年10月に一部追記）](/policies/privacy-2026-06-30)
 - 取引方針の過去の版：[{{LAST_DAY_JA}}まで掲載した版](/policies/compliance-until-2026-12)
 
 お問い合わせ：info@tusg.co.jp

@@ -84,15 +84,40 @@ test('お問い合わせ：同意が無い・画面の版が古いときは 422 
   }
 });
 
-test('同意の記録に失敗しても、送信は止めない（本部のメールに失敗と出る）', async () => {
+test('同意の記録に失敗しても、送信は止めない（本部のメールに失敗と出て、同意の文・版・本文の指紋・日時の控えが載る）', async () => {
+  // 控えの3つ（同意の文・本文の住所と指紋・UTC の日時）が、文字と HTML の両方にある
+  const copied = (mail, kind) => {
+    const url = `https://tusg.co.jp/policies/privacy-${PRIVACY_VERSION}（指紋 ${PRIVACY_VERSIONS[PRIVACY_VERSION]}）`;
+    for (const body of [mail.text, mail.html]) {
+      assert.ok(body.includes(CONSENT_TEXTS[kind]), kind);
+      assert.ok(body.includes(url), kind);
+      const at = /同意した日時（UTC）[\s\S]{0,60}?(\d{4}-\d\d-\d\dT[\d:.]+Z)/.exec(body)?.[1];
+      assert.ok(Math.abs(Date.parse(at) - Date.now()) < 5000, `${kind} ${at}`);
+    }
+  };
   for (const env of [setup({ consents: false }).env, { ...setup().env, TUSG_DB: undefined }]) {
     sent = [];
     assert.equal((await contact({ request: form(C), env })).status, 303);
     assert.match(JSON.parse(sent[0].body).text, /記録 失敗/);
-    sent = [];
-    assert.equal((await consult({ request: post('/api/consultations', D), env })).status, 200);
-    assert.match(JSON.parse(sent[0].body).text, /記録 失敗/);
+    copied(JSON.parse(sent[0].body), 'contact');
+    for (const marketing of [false, true]) {
+      sent = [];
+      assert.equal((await consult({ request: post('/api/consultations', { ...D, consent: { privacy: true, marketing } }), env })).status, 200);
+      const mail = JSON.parse(sent[0].body);
+      assert.match(mail.text, /記録 失敗/);
+      copied(mail, 'consultation');
+      assert.equal(mail.text.includes(CONSENT_TEXTS.marketing), marketing);
+    }
   }
+});
+
+test('同意を記録できたときは、本部のメールに控えを足さない', async () => {
+  const { env } = setup();
+  await contact({ request: form(C), env });
+  await consult({ request: post('/api/consultations', { ...D, consent: { privacy: true, marketing: true } }), env });
+  const mails = sent.map((s) => JSON.parse(s.body).text).filter((t) => t.includes('の版・'));
+  assert.equal(mails.length, 2);
+  for (const t of mails) assert.doesNotMatch(t, /の控え|指紋/);
 });
 
 test('診断：同意と、希望した人だけご案内の同意が残り、受付番号でたどれる', async () => {

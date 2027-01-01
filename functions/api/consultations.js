@@ -18,7 +18,7 @@
 // 同意（consents）とご相談の内容（site_inquiries）を D1 に残してから、メールを送る。
 // 残せればメールが送れなくても受け付け、残せなくてもメールが送れれば受け付ける。両方駄目なら 502。
 
-import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, formatJst, recordConsent } from "../_legal.js";
+import { PRIVACY_VERSION, STALE_CONSENT_MESSAGE, consentCopy, formatJst, recordConsent } from "../_legal.js";
 import { markMail, saveInquiry, sendMail } from "../_site_inquiries.js";
 import { COMMON_QUESTIONS, BRANCH_QUESTIONS } from "../../public/js/consultation/config.js";
 import { isAllowedOption } from "../../public/js/consultation/logic.js";
@@ -199,7 +199,9 @@ function buildInternalMail(payload, ref, consent, saved) {
     ["都道府県", c.prefecture],
     ["WebサイトURL", c.websiteUrl],
     ["同意", consentLine],
+    ...consentCopy("consultation", consent.id, consent),
     ["ご案内のメール", marketingLine],
+    ...(consent.marketing ? consentCopy("marketing", consent.marketingId, consent) : []),
     ["管理画面への保存", saved ? "" : "失敗（管理画面には出ません。このメールで対応してください）"],
   ].filter(([, v]) => v);
   const text = [
